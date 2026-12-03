@@ -28,9 +28,9 @@ export default function Adaptif() {
       </div>
 
       <div className="grid g3">
-        <Angka label="Prediksi Saldo Desember · Moving Average" nilai={rp(m.maDes)} warna={WARNA.navy} />
-        <Angka label="Prediksi Saldo Desember · Rolling Regression" nilai={rp(m.rrDes)} warna={WARNA.oranye} />
-        <Angka label="Saldo Terakhir (30 Nov)" nilai={rp(m.seri[akhir].aktual)} kecil catatan="Pemasukan − pengeluaran sejak 1 September, tanpa saldo awal" />
+        <Angka label="Prediksi Saldo Desember · Moving Average" ikon="adaptif" nilai={rp(m.maDes)} warna={WARNA.navy} />
+        <Angka label="Prediksi Saldo Desember · Rolling Regression" ikon="adaptif" nilai={rp(m.rrDes)} warna={WARNA.oranye} />
+        <Angka label="Saldo Terakhir (30 Nov)" ikon="saldo" nilai={rp(m.seri[akhir].aktual)} kecil catatan="Pemasukan − pengeluaran sejak 1 September, tanpa saldo awal" />
       </div>
 
       <Kartu judul={`Metode Moving Average (${P} hari terakhir)`}>
@@ -38,7 +38,7 @@ export default function Adaptif() {
         <Catatan>Prediksi hari itu = saldo kemarin + rata-rata kenaikan saldo per hari dalam {P} hari terakhir. Hanya saldo di awal dan akhir jendela yang menentukan kenaikannya.</Catatan>
       </Kartu>
 
-      <Kartu judul={`Metode Rolling Regression (${P} hari terakhir)`} className="oranye">
+      <Kartu judul={`Metode Rolling Regression (${P} hari terakhir)`}>
         <LineChart x={x} garisVertikal={akhir} label="Rolling Regression" seri={[aktual, { nama: 'Prediksi Saldo Rolling Regression', warna: WARNA.oranye, nilai: m.seri.map((s) => s.rr), tebal: 2.4 }]} />
         <Catatan>Jendelanya sama, tetapi kenaikan per hari dihitung dari garis tren yang melewati semua titik saldo di jendela itu, jadi satu hari yang tidak biasa kurang berpengaruh.</Catatan>
       </Kartu>

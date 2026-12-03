@@ -6,8 +6,9 @@ CARA MEMBUKA (paling mudah)
   Tidak perlu internet, tidak perlu instalasi.
 
 ISI HALAMAN
-  1. Dashboard        Ringkasan pemasukan, pengeluaran, sisa saldo, saldo per akun,
-                      progres target tabungan, kategori, dan detail transaksi.
+  1. Dashboard        Ringkasan pemasukan, pengeluaran, sisa saldo, pie chart komposisi
+                      saldo (Blu BCA vs Cash), progres target tabungan, kategori, dan
+                      detail transaksi.
                       Ada pilihan bulan dan kotak pencarian.
   2. Model Prediksi   Prediksi pengeluaran Desember 2026 dari data Sep-Nov dengan
                       Exponential Smoothing dan Regresi Linear. Ada tabel per hari
@@ -18,9 +19,15 @@ ISI HALAMAN
   4. Model Optimasi   Alokasi pemasukan ke pos anggaran berdasarkan proporsi
                       (bisa diubah), dibandingkan dengan pengeluaran sebenarnya.
 
+TAMPILAN
+  Modern minimalis, ada tema terang dan gelap (tombol di sidebar; mengikuti pengaturan
+  perangkat secara otomatis). Di HP menu pindah ke bawah.
+
 CATATAN DATA
   - Data September dan 15-30 November adalah SIMULASI (diberi label di tabel transaksi).
   - Saldo dihitung sebagai pemasukan - pengeluaran sejak 1 September, tanpa saldo awal.
+  - Pie chart saldo hanya menggambar saldo yang positif; jika saldo suatu akun negatif
+    pada bulan terpilih, nilainya tetap tampil di daftar tetapi tidak masuk pie.
   - Tabungan tidak dihitung sebagai pemasukan dan terpisah dari sisa saldo.
   - Angka prediksi sama dengan yang ada di Power BI (dicek otomatis, lihat "npm test").
 

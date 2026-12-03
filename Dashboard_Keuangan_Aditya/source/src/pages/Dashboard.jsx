@@ -3,15 +3,17 @@ import data from '../data/data.json'
 import { buatHarian } from '../lib/models'
 import { rp, tgl, sum } from '../lib/format'
 import { Kartu, Angka, PilihBulan, Lencana } from '../components/Ui'
-import { LineChart, WARNA } from '../components/Charts'
+import { LineChart, Pie, Cincin, WARNA } from '../components/Charts'
+import Icon from '../components/Icon'
 
 const harian = buatHarian(data.tx)
+const kumulatif = (a) => { let s = 0; return a.map((v) => (s += v)) }
 
 function Rincian({ baris, total, warna }) {
   if (!baris.length) return <p className="catatan">Belum ada data.</p>
   return baris.map(([k, v]) => (
     <div className="rincian" key={k}>
-      <div><span>{k}</span><span>{rp(v)} · {Math.round((v / total) * 100)}%</span></div>
+      <div><span>{k}</span><span><b>{rp(v)}</b> <em>{Math.round((v / total) * 100)}%</em></span></div>
       <div className="batang"><div style={{ width: `${(v / total) * 100}%`, background: warna }} /></div>
     </div>
   ))
@@ -45,24 +47,32 @@ export default function Dashboard() {
       </div>
 
       <div className="grid g3">
-        <Angka label="Total Pemasukan" nilai={rp(masuk)} warna={WARNA.hijau} />
-        <Angka label="Total Pengeluaran" nilai={rp(keluar)} warna={WARNA.oranye} />
-        <Angka label="Sisa Saldo" nilai={rp(masuk - keluar)} warna={WARNA.biru} catatan="Pemasukan dikurangi pengeluaran" />
+        <Angka label="Total Pemasukan" ikon="masuk" nilai={rp(masuk)} warna={WARNA.hijau} spark={kumulatif(baris.map((r) => r.masuk))} />
+        <Angka label="Total Pengeluaran" ikon="keluar" nilai={rp(keluar)} warna={WARNA.oranye} spark={kumulatif(baris.map((r) => r.keluar))} />
+        <Angka label="Sisa Saldo" ikon="saldo" nilai={rp(masuk - keluar)} warna={WARNA.biru} catatan="Pemasukan dikurangi pengeluaran" spark={kumulatif(baris.map((r) => r.masuk - r.keluar))} />
       </div>
 
-      <div className="grid g3">
-        <Angka label="Saldo Blu BCA" nilai={rp(akun('Blu BCA'))} kecil />
-        <Angka label="Saldo Cash" nilai={rp(akun('Cash'))} kecil />
-        <section className="kartu angka">
-          <span className="label"><i style={{ background: WARNA.ungu }} />Target Tabungan Akhir Tahun</span>
-          <strong className="kecil">{rp(tabungan)} <small>dari {rp(target.jumlah)}</small></strong>
-          <div className="batang tebal"><div style={{ width: `${persen}%`, background: WARNA.ungu }} /></div>
-          <small>{persen.toFixed(0)}% tercapai · kurang {rp(target.jumlah - tabungan)}. Tabungan terpisah dari sisa saldo.</small>
-        </section>
+      <div className="grid g2">
+        <Kartu judul="Komposisi Sisa Saldo" sub="Pembagian saldo antara Blu BCA dan Cash">
+          <Pie item={[
+            { nama: 'Blu BCA', nilai: akun('Blu BCA'), warna: WARNA.biru },
+            { nama: 'Cash', nilai: akun('Cash'), warna: WARNA.oranye },
+          ]} />
+        </Kartu>
+        <Kartu judul="Target Tabungan Akhir Tahun" sub="Tabungan terpisah dari sisa saldo">
+          <div className="target">
+            <Cincin persen={persen} warna={WARNA.ungu} sub="tercapai" />
+            <dl>
+              <div><dt>Tabungan saat ini</dt><dd>{rp(tabungan)}</dd></div>
+              <div><dt>Target 31 Des 2026</dt><dd>{rp(target.jumlah)}</dd></div>
+              <div><dt>Kurang</dt><dd className="ungu">{rp(target.jumlah - tabungan)}</dd></div>
+            </dl>
+          </div>
+        </Kartu>
       </div>
 
-      <Kartu judul="Pemasukan dan Pengeluaran Harian">
-        <LineChart x={baris.map((r) => r.tgl)} label="Pemasukan dan pengeluaran harian" seri={[
+      <Kartu judul="Pemasukan dan Pengeluaran Harian" sub="Hover pada grafik untuk melihat angka tiap hari">
+        <LineChart area x={baris.map((r) => r.tgl)} label="Pemasukan dan pengeluaran harian" seri={[
           { nama: 'Pemasukan', warna: WARNA.hijau, nilai: baris.map((r) => r.masuk) },
           { nama: 'Pengeluaran', warna: WARNA.oranye, nilai: baris.map((r) => r.keluar) },
         ]} />
@@ -73,16 +83,20 @@ export default function Dashboard() {
         <Kartu judul="Detail Kategori Pemasukan"><Rincian baris={kategori((t) => t.masuk)} total={masuk || 1} warna={WARNA.hijau} /></Kartu>
       </div>
 
-      <Kartu judul="Detail Transaksi" aksi={<input className="cari" type="search" placeholder="Cari transaksi atau kategori…" value={cari} onChange={(e) => setCari(e.target.value)} />}>
+      <Kartu judul="Detail Transaksi" aksi={
+        <label className="cari-wrap"><Icon nama="cari" ukuran={16} />
+          <input className="cari" type="search" placeholder="Cari transaksi atau kategori…" value={cari} onChange={(e) => setCari(e.target.value)} />
+        </label>}>
         <div className="gulir">
           <table>
             <thead><tr><th>Tanggal</th><th>Transaksi</th><th>Kategori</th><th>Akun</th><th className="n">Nominal</th></tr></thead>
             <tbody>
               {daftar.map((t, i) => (
                 <tr key={i}>
-                  <td>{tgl(t.tgl)}</td>
+                  <td className="redup">{tgl(t.tgl)}</td>
                   <td>{t.ket} {t.simulasi && <Lencana jenis="abu">simulasi</Lencana>}</td>
-                  <td>{t.kat}</td><td>{t.akun}</td>
+                  <td><Lencana jenis={t.masuk > 0 ? 'hijau' : 'netral'}>{t.kat}</Lencana></td>
+                  <td className="redup">{t.akun}</td>
                   <td className={`n ${t.masuk > 0 ? 'pos' : ''}`}>{t.masuk > 0 ? '+' : '-'}{rp(t.masuk > 0 ? t.masuk : t.keluar)}</td>
                 </tr>
               ))}

@@ -36,9 +36,9 @@ export default function Optimasi() {
       </div>
 
       <div className="grid g3">
-        <Angka label="Total Pemasukan" nilai={rp(masuk)} warna={WARNA.hijau} />
-        <Angka label="Total Pengeluaran" nilai={rp(keluar)} warna={WARNA.oranye} />
-        <Angka label={`Anggaran Tabungan (${prop['Tabungan'] ?? 30}%)`} nilai={rp((masuk * (prop['Tabungan'] ?? 30)) / 100)} warna={WARNA.ungu} />
+        <Angka label="Total Pemasukan" ikon="masuk" nilai={rp(masuk)} warna={WARNA.hijau} />
+        <Angka label="Total Pengeluaran" ikon="keluar" nilai={rp(keluar)} warna={WARNA.oranye} />
+        <Angka ikon="tabungan" label={`Anggaran Tabungan (${prop['Tabungan'] ?? 30}%)`} nilai={rp((masuk * (prop['Tabungan'] ?? 30)) / 100)} warna={WARNA.ungu} />
       </div>
 
       <div className="grid g12">
@@ -54,7 +54,7 @@ export default function Optimasi() {
           </div>
           <p className={`catatan ${total === 100 ? '' : 'peringatan'}`}>Total proporsi: <b>{total}%</b>{total === 100 ? '' : ' (harus 100%)'}</p>
         </Kartu>
-        <Kartu judul="Anggaran vs Realisasi per Kategori" className="oranye">
+        <Kartu judul="Anggaran vs Realisasi per Kategori">
           <BarChart kategori={kb.map((b) => b.k)} seri={[
             { nama: 'Anggaran', warna: WARNA.biru, nilai: kb.map((b) => b.anggaran) },
             { nama: 'Realisasi', warna: WARNA.oranye, nilai: kb.map((b) => b.real) },

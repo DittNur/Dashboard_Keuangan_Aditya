@@ -48,12 +48,12 @@ export default function Prediksi() {
       </div>
 
       <div className="grid g3">
-        <Angka label="Prediksi Desember · Exponential Smoothing" nilai={rp(m.totalES)} warna={WARNA.oranye} catatan={`${rp(m.levelAkhir)} per hari × 31 hari`} />
-        <Angka label="Prediksi Desember · Regresi Linear" nilai={rp(m.totalReg)} warna={WARNA.biru} catatan={`Tren ${m.full.b < 0 ? 'turun' : 'naik'} ${rp(Math.abs(m.full.b))} per hari`} />
-        <Angka label="Selisih Kedua Metode" nilai={rp(Math.abs(m.totalES - m.totalReg))} catatan="Prediksi Exponential Smoothing lebih tinggi" kecil />
+        <Angka label="Prediksi Desember · Exponential Smoothing" ikon="prediksi" nilai={rp(m.totalES)} warna={WARNA.oranye} catatan={`${rp(m.levelAkhir)} per hari × 31 hari`} />
+        <Angka label="Prediksi Desember · Regresi Linear" ikon="prediksi" nilai={rp(m.totalReg)} warna={WARNA.biru} catatan={`Tren ${m.full.b < 0 ? 'turun' : 'naik'} ${rp(Math.abs(m.full.b))} per hari`} />
+        <Angka label="Selisih Kedua Metode" ikon="info" nilai={rp(Math.abs(m.totalES - m.totalReg))} catatan="Prediksi Exponential Smoothing lebih tinggi" kecil />
       </div>
 
-      <Kartu judul="Metode Exponential Smoothing" className="oranye"
+      <Kartu judul="Metode Exponential Smoothing"
         aksi={<label className="ctl">α = {alpha.toFixed(2)}<input type="range" min="0.1" max="0.9" step="0.05" value={alpha} onChange={(e) => setAlpha(+e.target.value)} aria-label="Nilai alpha" /></label>}>
         <LineChart x={x} garisVertikal={N - 1} label="Exponential Smoothing" seri={[
           { nama: 'Pengeluaran harian (asli)', warna: WARNA.oranye, nilai: aktualSeri, tebal: 1.8 },

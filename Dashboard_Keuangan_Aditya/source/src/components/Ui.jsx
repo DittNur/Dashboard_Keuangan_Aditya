@@ -1,17 +1,31 @@
 import { NAMA_BULAN } from '../lib/format'
+import Icon from './Icon'
+import { Spark } from './Charts'
 
-export const Kartu = ({ judul, children, className = '', aksi }) => (
+export const Kartu = ({ judul, sub, children, className = '', aksi }) => (
   <section className={`kartu ${className}`}>
-    {(judul || aksi) && <header><h3>{judul}</h3>{aksi}</header>}
+    {(judul || aksi) && (
+      <header>
+        <div><h3>{judul}</h3>{sub && <p className="sub-kartu">{sub}</p>}</div>
+        {aksi}
+      </header>
+    )}
     {children}
   </section>
 )
 
-export const Angka = ({ label, nilai, warna, kecil, catatan }) => (
-  <section className="kartu angka">
-    <span className="label"><i style={{ background: warna || 'var(--abu)' }} />{label}</span>
+/** Kartu angka: ikon berwarna, nilai besar, catatan kecil, dan sparkline opsional. */
+export const Angka = ({ label, nilai, warna = 'var(--biru)', ikon, kecil, catatan, spark }) => (
+  <section className="kartu angka" style={{ '--w': warna }}>
+    <div className="angka-atas">
+      <span className="chip">{ikon ? <Icon nama={ikon} ukuran={18} /> : <i />}</span>
+      <span className="label">{label}</span>
+    </div>
     <strong className={kecil ? 'kecil' : ''}>{nilai}</strong>
-    {catatan && <small>{catatan}</small>}
+    <div className="angka-bawah">
+      {catatan && <small>{catatan}</small>}
+      {spark && <Spark nilai={spark} warna={warna} />}
+    </div>
   </section>
 )
 
