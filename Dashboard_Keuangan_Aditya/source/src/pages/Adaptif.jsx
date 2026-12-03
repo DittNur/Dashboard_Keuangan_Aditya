@@ -1,362 +1,476 @@
 import { useMemo, useState } from 'react'
 import data from '../data/data.json'
-import { buatHarian, modelSaldo } from '../lib/models'
+import { buatHarian, rentang } from '../lib/models'
 import { rp, sum, tglPendek } from '../lib/format'
 import { useLokal } from '../lib/useLokal'
 import { Kartu, Angka, Lencana, Catatan } from '../components/Ui'
-import { LineChart, BarChart, WARNA } from '../components/Charts'
+import { LineChart, BarChart, Donat, WARNA } from '../components/Charts'
 
 const harian = buatHarian(data.tx)
 
-const OPSI_JENDELA = [
-  { v: 7, nama: '7 Hari', ket: 'Cepat tanggap (responsif)' },
-  { v: 14, nama: '14 Hari', ket: 'Seimbang (2 minggu)' },
-  { v: 21, nama: '21 Hari', ket: 'Halus & stabil (3 minggu)' },
+// Rata-rata historis per hari dari data Sep-Nov (91 hari)
+const TOTAL_HARI = harian.rows.length || 91
+const RATA_MASUK = Math.round(sum(harian.rows.map((r) => r.masuk)) / TOTAL_HARI)
+const RATA_KELUAR = Math.round(sum(harian.rows.map((r) => r.keluar)) / TOTAL_HARI)
+const SALDO_30_NOV = harian.rows[harian.rows.length - 1]?.saldo ?? 0
+
+const SKENARIO = [
+  {
+    id: 'ketat',
+    nama: 'Mode Hemat Ketat',
+    ket: 'Pengeluaran ditekan 20%, pemasukan normal',
+    val: { ubahMasuk: 0, ubahKeluar: -20, bonus: 0, danaDarurat: 0 },
+  },
+  {
+    id: 'normal',
+    nama: 'Kondisi Normal',
+    ket: 'Mengikuti rata-rata kebiasaan harian saat ini',
+    val: { ubahMasuk: 0, ubahKeluar: 0, bonus: 0, danaDarurat: 0 },
+  },
+  {
+    id: 'ekstra',
+    nama: 'Pemasukan Ekstra',
+    ket: 'Pemasukan naik 15% + bonus Rp250rb',
+    val: { ubahMasuk: 15, ubahKeluar: -5, bonus: 250000, danaDarurat: 0 },
+  },
+  {
+    id: 'boros',
+    nama: 'Liburan Akhir Tahun',
+    ket: 'Pengeluaran naik 25% + belanja ekstra Rp200rb',
+    val: { ubahMasuk: 0, ubahKeluar: 25, bonus: 0, danaDarurat: 200000 },
+  },
 ]
 
 export default function Adaptif() {
-  const [P, setP] = useLokal('jendela-adaptif-v2', 7)
-  const [kejutan, setKejutan] = useState(0)
+  const [sim, setSim] = useLokal('adaptif-simulasi-v3', {
+    ubahMasuk: 0,     // persentase perubahan pemasukan harian (-30% s.d. +50%)
+    ubahKeluar: 0,    // persentase perubahan pengeluaran harian (-40% s.d. +50%)
+    bonus: 0,         // tambahan pemasukan sekali di Desember
+    danaDarurat: 0,   // pengeluaran mendadak sekali di Desember
+  })
+  const [skenarioAktif, setSkenarioAktif] = useState('normal')
 
-  const m = useMemo(() => modelSaldo(harian, P), [P])
-  const m7 = useMemo(() => modelSaldo(harian, 7), [])
-  const m14 = useMemo(() => modelSaldo(harian, 14), [])
-  const m21 = useMemo(() => modelSaldo(harian, 21), [])
+  const terapkanSkenario = (sk) => {
+    setSkenarioAktif(sk.id)
+    setSim({ ...sk.val })
+  }
 
-  const x = m.seri.map((s) => s.tgl)
-  const akhir = m.seri.findIndex((s) => s.aktual == null) - 1
-  const saldoTerakhir = m.seri[akhir]?.aktual ?? 0
+  const updateSim = (kunci, nilai) => {
+    setSkenarioAktif('custom')
+    setSim((prev) => ({ ...prev, [kunci]: nilai }))
+  }
 
-  const lebihBaik = m.ukRR.mae <= m.ukMA.mae ? 'Rolling Regression' : 'Moving Average'
-  const selisihMAE = Math.abs(m.ukMA.mae - m.ukRR.mae)
+  // Perhitungan dinamis penuh berdasarkan posisi slider saat ini
+  const hasil = useMemo(() => {
+    const masukHarianBaru = Math.max(0, Math.round(RATA_MASUK * (1 + sim.ubahMasuk / 100)))
+    const keluarHarianBaru = Math.max(0, Math.round(RATA_KELUAR * (1 + sim.ubahKeluar / 100)))
+    const selisihHarianBaru = masukHarianBaru - keluarHarianBaru
+    const selisihHarianNormal = RATA_MASUK - RATA_KELUAR
 
-  // Laju perubahan saldo harian rata-rata menuju akhir Desember (31 hari)
-  const lajuMA = (m.maDes - saldoTerakhir) / 31
-  const lajuRR = (m.rrDes - saldoTerakhir) / 31
+    const tglDes = rentang('2026-12-01', '2026-12-31')
+    const nDes = tglDes.length // 31 hari
 
-  // Simulasi adaptif jika terjadi transaksi tak terduga hari ini
-  const dampakMA = Math.round(kejutan * (1 + 31 / P))
-  const dampakRR = Math.round(kejutan * (1 + (3 * 31) / P))
-  const maDesSimulasi = m.maDes + dampakMA
-  const rrDesSimulasi = m.rrDes + dampakRR
+    // Bangun deret waktu gabungan: Aktual (Sep-Nov) + Proyeksi Normal + Proyeksi Adaptif (Desember)
+    const seriGabungan = [
+      ...harian.rows.map((r, idx) => ({
+        tgl: r.tgl,
+        aktual: r.saldo,
+        normal: idx === harian.rows.length - 1 ? r.saldo : null,
+        adaptif: idx === harian.rows.length - 1 ? r.saldo : null,
+      })),
+      ...tglDes.map((d, j) => {
+        const hariKe = j + 1
+        // Bonus & pengeluaran mendadak masuk bertahap/pada pertengahan bulan (hari ke-15) agar terlihat jelas di grafik
+        const efekSekali = hariKe >= 15 ? sim.bonus - sim.danaDarurat : 0
+        const saldoNormal = SALDO_30_NOV + selisihHarianNormal * hariKe
+        const saldoAdaptif = SALDO_30_NOV + selisihHarianBaru * hariKe + efekSekali
+        return {
+          tgl: d,
+          aktual: null,
+          normal: saldoNormal,
+          adaptif: saldoAdaptif,
+        }
+      }),
+    ]
 
-  // Titik evaluasi mingguan selama bulan November (backtest aktual vs prediksi)
-  const logNovember = useMemo(() => {
-    const tglUji = ['2026-11-01', '2026-11-08', '2026-11-15', '2026-11-22', '2026-11-30']
-    return tglUji
-      .map((t) => m.seri.find((s) => s.tgl === t))
-      .filter(Boolean)
-      .map((s) => ({
-        ...s,
-        errMA: s.ma != null && s.aktual != null ? s.ma - s.aktual : null,
-        errRR: s.rr != null && s.aktual != null ? s.rr - s.aktual : null,
-      }))
-  }, [m])
+    const saldoAkhirNormal = SALDO_30_NOV + selisihHarianNormal * nDes
+    const saldoAkhirAdaptif = SALDO_30_NOV + selisihHarianBaru * nDes + (sim.bonus - sim.danaDarurat)
+    const selisihAkhir = saldoAkhirAdaptif - saldoAkhirNormal
 
-  const perbandinganJendela = [
-    { jendela: '7 Hari (Responsif)', data: m7 },
-    { jendela: '14 Hari (Seimbang)', data: m14 },
-    { jendela: '21 Hari (Stabil)', data: m21 },
-  ]
+    const totalMasukDes = masukHarianBaru * nDes + sim.bonus
+    const totalKeluarDes = keluarHarianBaru * nDes + sim.danaDarurat
+    const rasioHemat = totalMasukDes > 0 ? ((totalMasukDes - totalKeluarDes) / totalMasukDes) * 100 : 0
+
+    // Breakdown mingguan Desember (Minggu 1 s.d. Minggu 5)
+    const mingguan = [
+      { label: 'Minggu 1 (1–7 Des)', hari: 7, bonusSlot: 0 },
+      { label: 'Minggu 2 (8–14 Des)', hari: 7, bonusSlot: 0 },
+      { label: 'Minggu 3 (15–21 Des)', hari: 7, bonusSlot: sim.bonus - sim.danaDarurat },
+      { label: 'Minggu 4 (22–28 Des)', hari: 7, bonusSlot: 0 },
+      { label: 'Akhir Bln (29–31 Des)', hari: 3, bonusSlot: 0 },
+    ]
+
+    let kumulatifNormal = SALDO_30_NOV
+    let kumulatifAdaptif = SALDO_30_NOV
+    const tabelMingguan = mingguan.map((mg) => {
+      kumulatifNormal += selisihHarianNormal * mg.hari
+      kumulatifAdaptif += selisihHarianBaru * mg.hari + mg.bonusSlot
+      return {
+        ...mg,
+        saldoNormal: kumulatifNormal,
+        saldoAdaptif: kumulatifAdaptif,
+        selisih: kumulatifAdaptif - kumulatifNormal,
+      }
+    })
+
+    return {
+      masukHarianBaru,
+      keluarHarianBaru,
+      selisihHarianBaru,
+      seriGabungan,
+      saldoAkhirNormal,
+      saldoAkhirAdaptif,
+      selisihAkhir,
+      totalMasukDes,
+      totalKeluarDes,
+      rasioHemat,
+      tabelMingguan,
+    }
+  }, [sim])
+
+  const akhirAktualIdx = harian.rows.length - 1
+  const statusKondisi =
+    hasil.saldoAkhirAdaptif >= hasil.saldoAkhirNormal + 100000
+      ? { teks: 'Sangat Sehat (Surplus Meningkat)', jenis: 'hijau' }
+      : hasil.saldoAkhirAdaptif >= SALDO_30_NOV
+      ? { teks: 'Stabil & Terkendali', jenis: 'kuning' }
+      : { teks: 'Waspada (Saldo Menurun)', jenis: 'merah' }
 
   return (
     <>
       <div className="bar-atas">
         <div>
-          <h2>Model Adaptif: Proyeksi Saldo Dinamis (Desember 2026)</h2>
+          <h2>Simulasi Adaptif: Proyeksi Saldo Desember 2026</h2>
           <p className="sub">
-            Jendela geser <b>{P} hari terakhir</b> yang terus memperbarui arah tren saldo setiap kali transaksi baru masuk
+            Geser parameter pemasukan, pengeluaran, dan kejadian tak terduga untuk melihat pergerakan saldo dan grafik secara langsung
           </p>
         </div>
-
-        {/* Tombol Pilihan Jendela Cepat */}
-        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
-          <span className="redup" style={{ fontSize: 13, marginRight: 4 }}>Jendela Geser:</span>
-          {OPSI_JENDELA.map((op) => {
-            const aktif = P === op.v
-            return (
-              <button
-                key={op.v}
-                type="button"
-                className="tombol"
-                onClick={() => setP(op.v)}
-                style={
-                  aktif
-                    ? {
-                        background: 'var(--biru)',
-                        color: '#fff',
-                        borderColor: 'var(--biru)',
-                        fontWeight: 600,
-                      }
-                    : undefined
-                }
-              >
-                {op.nama}
-              </button>
-            )
-          })}
-        </div>
+        <Lencana jenis={statusKondisi.jenis}>{statusKondisi.teks}</Lencana>
       </div>
 
-      {/* 3 Kartu KPI Utama */}
+      {/* 3 Kartu KPI Utama yang langsung bergerak saat slider digeser */}
       <div className="grid g3">
         <Angka
-          label={`Proyeksi Akhir Des · Moving Average (${P}h)`}
+          label="Proyeksi Saldo Akhir (31 Des)"
           ikon="adaptif"
-          nilai={rp(m.maDes)}
-          warna={WARNA.navy}
-          catatan={`Laju ${lajuMA >= 0 ? '+' : ''}${rp(lajuMA)} / hari · MAE ${rp(m.ukMA.mae)}`}
+          nilai={rp(hasil.saldoAkhirAdaptif)}
+          warna={hasil.saldoAkhirAdaptif >= SALDO_30_NOV ? WARNA.hijau : WARNA.oranye}
+          catatan={`${hasil.selisihAkhir >= 0 ? '+' : ''}${rp(hasil.selisihAkhir)} dibanding kondisi normal (${rp(hasil.saldoAkhirNormal)})`}
         />
         <Angka
-          label={`Proyeksi Akhir Des · Rolling Regression (${P}h)`}
-          ikon="adaptif"
-          nilai={rp(m.rrDes)}
-          warna={WARNA.oranye}
-          catatan={`Laju ${lajuRR >= 0 ? '+' : ''}${rp(lajuRR)} / hari · MAE ${rp(m.ukRR.mae)}`}
-        />
-        <Angka
-          label="Saldo Aktual Terakhir (30 Nov)"
+          label="Arus Kas Bersih / Hari (Desember)"
           ikon="saldo"
-          nilai={rp(saldoTerakhir)}
-          warna={WARNA.hijau}
-          catatan={`Model paling akurat di jendela ini: ${lebihBaik}`}
+          nilai={`${hasil.selisihHarianBaru >= 0 ? '+' : ''}${rp(hasil.selisihHarianBaru)}`}
+          warna={hasil.selisihHarianBaru >= 0 ? WARNA.biru : WARNA.oranye}
+          catatan={`Masuk ${rp(hasil.masukHarianBaru)}/hr − Keluar ${rp(hasil.keluarHarianBaru)}/hr`}
+        />
+        <Angka
+          label="Estimasi Total Pengeluaran Des"
+          ikon="optimasi"
+          nilai={rp(hasil.totalKeluarDes)}
+          warna={WARNA.ungu}
+          catatan={`Total pemasukan Des: ${rp(hasil.totalMasukDes)} (Rasio simpan ${hasil.rasioHemat.toFixed(0)}%)`}
         />
       </div>
 
-      {/* Grafik Utama Gabungan: Aktual + Moving Average + Rolling Regression */}
+      {/* Panel Kontrol Interaktif (Slider & Preset) */}
       <Kartu
-        judul={`Perbandingan Trajektori Saldo Adaptif (Jendela ${P} Hari)`}
-        sub="Membandingkan saldo aktual (Sep–Nov) dengan proyeksi adaptif Moving Average dan Rolling Regression hingga 31 Desember 2026"
+        judul="Panel Kontrol Simulasi Langsung"
+        sub="Pilih skenario cepat atau geser tiap tuas untuk menyesuaikan kondisi keuanganmu di bulan Desember"
         aksi={
-          <Lencana jenis="hijau">
-            Unggul: {lebihBaik} (Selisih MAE {rp(selisihMAE)})
-          </Lencana>
-        }
-      >
-        <LineChart
-          x={x}
-          tinggi={300}
-          garisVertikal={akhir}
-          label="Grafik Gabungan Model Adaptif"
-          seri={[
-            { nama: 'Saldo Aktual', warna: WARNA.biru, nilai: m.seri.map((s) => s.aktual), tebal: 2.6 },
-            { nama: `Moving Average (${P}h)`, warna: WARNA.navy, nilai: m.seri.map((s) => s.ma), putus: true, tebal: 2.2 },
-            { nama: `Rolling Regression (${P}h)`, warna: WARNA.oranye, nilai: m.seri.map((s) => s.rr), tebal: 2.3 },
-          ]}
-        />
-        <Catatan>
-          Garis biru solid menunjukkan akumulasi saldo bersih dari 1 September hingga 30 November 2026. Mulai 1 November, kedua garis adaptif diuji mengikuti data harian (<i>walk-forward validation</i>), lalu memproyeksikan saldo akhir pada 31 Desember 2026.
-        </Catatan>
-      </Kartu>
-
-      {/* Grid 2 Kolom: Simulasi Sensitivitas Kejutan & Perbandingan Lintas Jendela */}
-      <div className="grid g2">
-        <Kartu
-          judul="Simulasi Sensitivitas Transaksi Baru"
-          sub="Uji seberapa cepat kedua model beradaptasi jika ada pemasukan atau pengeluaran mendadak di awal Desember"
-          aksi={
-            <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-              {[
-                { label: 'Reset', val: 0 },
-                { label: '-Rp300rb', val: -300000 },
-                { label: '-Rp150rb', val: -150000 },
-                { label: '+Rp250rb', val: 250000 },
-                { label: '+Rp500rb', val: 500000 },
-              ].map((p) => (
+          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+            {SKENARIO.map((sk) => {
+              const aktif = skenarioAktif === sk.id
+              return (
                 <button
-                  key={p.label}
+                  key={sk.id}
                   type="button"
                   className="tombol"
-                  onClick={() => setKejutan(p.val)}
+                  onClick={() => terapkanSkenario(sk)}
+                  style={
+                    aktif
+                      ? {
+                          background: 'var(--biru)',
+                          color: '#fff',
+                          borderColor: 'var(--biru)',
+                          fontWeight: 600,
+                        }
+                      : undefined
+                  }
                 >
-                  {p.label}
+                  {sk.nama}
                 </button>
-              ))}
-            </div>
-          }
-        >
+              )
+            })}
+          </div>
+        }
+      >
+        <div className="grid g2" style={{ marginTop: 6 }}>
+          {/* Slider 1: Perubahan Pemasukan Harian */}
           <div
             style={{
               padding: '14px 16px',
               borderRadius: 14,
               background: 'var(--lembut)',
               border: '1px solid var(--garis)',
-              marginBottom: 14,
             }}
           >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
-              <strong style={{ fontSize: 14 }}>Skenario Kejutan Kas Hari Ini</strong>
-              <Lencana jenis={kejutan > 0 ? 'hijau' : kejutan < 0 ? 'merah' : 'abu'}>
-                {kejutan > 0 ? `+${rp(kejutan)}` : kejutan < 0 ? rp(kejutan) : 'Normal (Rp0)'}
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
+              <strong style={{ fontSize: 14 }}>Perubahan Pemasukan Harian</strong>
+              <Lencana jenis={sim.ubahMasuk > 0 ? 'hijau' : sim.ubahMasuk < 0 ? 'merah' : 'abu'}>
+                {sim.ubahMasuk > 0 ? `+${sim.ubahMasuk}%` : `${sim.ubahMasuk}%`}
               </Lencana>
             </div>
-
             <input
               type="range"
-              min="-500000"
-              max="500000"
+              min="-30"
+              max="50"
+              step="5"
+              value={sim.ubahMasuk}
+              onChange={(e) => updateSim('ubahMasuk', Number(e.target.value))}
+              aria-label="Perubahan pemasukan harian"
+              style={{ width: '100%', accentColor: WARNA.hijau, cursor: 'pointer', margin: '8px 0' }}
+            />
+            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12.5 }}>
+              <span className="redup">Rata-rata awal: {rp(RATA_MASUK)}/hari</span>
+              <span>
+                Menjadi: <b className="pos">{rp(hasil.masukHarianBaru)}/hari</b>
+              </span>
+            </div>
+          </div>
+
+          {/* Slider 2: Perubahan Pengeluaran Harian */}
+          <div
+            style={{
+              padding: '14px 16px',
+              borderRadius: 14,
+              background: 'var(--lembut)',
+              border: '1px solid var(--garis)',
+            }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
+              <strong style={{ fontSize: 14 }}>Perubahan Pengeluaran Harian</strong>
+              <Lencana jenis={sim.ubahKeluar < 0 ? 'hijau' : sim.ubahKeluar > 0 ? 'merah' : 'abu'}>
+                {sim.ubahKeluar > 0 ? `+${sim.ubahKeluar}%` : `${sim.ubahKeluar}%`}
+              </Lencana>
+            </div>
+            <input
+              type="range"
+              min="-40"
+              max="50"
+              step="5"
+              value={sim.ubahKeluar}
+              onChange={(e) => updateSim('ubahKeluar', Number(e.target.value))}
+              aria-label="Perubahan pengeluaran harian"
+              style={{ width: '100%', accentColor: WARNA.oranye, cursor: 'pointer', margin: '8px 0' }}
+            />
+            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12.5 }}>
+              <span className="redup">Rata-rata awal: {rp(RATA_KELUAR)}/hari</span>
+              <span>
+                Menjadi: <b>{rp(hasil.keluarHarianBaru)}/hari</b>
+              </span>
+            </div>
+          </div>
+
+          {/* Slider 3: Tambahan Pemasukan / Bonus */}
+          <div
+            style={{
+              padding: '14px 16px',
+              borderRadius: 14,
+              background: 'var(--lembut)',
+              border: '1px solid var(--garis)',
+            }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
+              <strong style={{ fontSize: 14 }}>Tambahan Pemasukan / Bonus (Desember)</strong>
+              <Lencana jenis={sim.bonus > 0 ? 'hijau' : 'abu'}>
+                +{rp(sim.bonus)}
+              </Lencana>
+            </div>
+            <input
+              type="range"
+              min="0"
+              max="1000000"
               step="50000"
-              value={kejutan}
-              onChange={(e) => setKejutan(Number(e.target.value))}
-              aria-label="Simulasi kejutan transaksi"
+              value={sim.bonus}
+              onChange={(e) => updateSim('bonus', Number(e.target.value))}
+              aria-label="Tambahan pemasukan bonus"
               style={{ width: '100%', accentColor: WARNA.biru, cursor: 'pointer', margin: '8px 0' }}
             />
-
-            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12 }} className="redup">
-              <span>Pengeluaran Darurat (-Rp500rb)</span>
-              <span>Bonus / Pemasukan (+Rp500rb)</span>
+            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12.5 }}>
+              <span className="redup">Misal: hasil jual item, hadiah, freelance</span>
+              <span>Rp0 s.d. Rp1.000.000</span>
             </div>
           </div>
 
-          <div style={{ display: 'grid', gap: 10 }}>
-            <div
-              style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                padding: '12px 14px',
-                borderRadius: 12,
-                border: '1px solid var(--garis)',
-              }}
-            >
-              <div>
-                <div style={{ fontSize: 13 }} className="redup">Proyeksi Moving Average ({P}h)</div>
-                <strong style={{ fontSize: 17 }}>{rp(maDesSimulasi)}</strong>
-              </div>
-              <span className={dampakMA >= 0 ? 'pos' : 'neg'} style={{ fontSize: 13 }}>
-                {dampakMA >= 0 ? `+${rp(dampakMA)}` : rp(dampakMA)}
-              </span>
+          {/* Slider 4: Pengeluaran Tak Terduga */}
+          <div
+            style={{
+              padding: '14px 16px',
+              borderRadius: 14,
+              background: 'var(--lembut)',
+              border: '1px solid var(--garis)',
+            }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
+              <strong style={{ fontSize: 14 }}>Pengeluaran Tak Terduga / Belanja Ekstra</strong>
+              <Lencana jenis={sim.danaDarurat > 0 ? 'merah' : 'abu'}>
+                -{rp(sim.danaDarurat)}
+              </Lencana>
             </div>
-
-            <div
-              style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                padding: '12px 14px',
-                borderRadius: 12,
-                border: '1px solid var(--garis)',
-              }}
-            >
-              <div>
-                <div style={{ fontSize: 13 }} className="redup">Proyeksi Rolling Regression ({P}h)</div>
-                <strong style={{ fontSize: 17 }}>{rp(rrDesSimulasi)}</strong>
-              </div>
-              <span className={dampakRR >= 0 ? 'pos' : 'neg'} style={{ fontSize: 13 }}>
-                {dampakRR >= 0 ? `+${rp(dampakRR)}` : rp(dampakRR)}
-              </span>
+            <input
+              type="range"
+              min="0"
+              max="1000000"
+              step="50000"
+              value={sim.danaDarurat}
+              onChange={(e) => updateSim('danaDarurat', Number(e.target.value))}
+              aria-label="Pengeluaran tak terduga"
+              style={{ width: '100%', accentColor: WARNA.ungu, cursor: 'pointer', margin: '8px 0' }}
+            />
+            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12.5 }}>
+              <span className="redup">Misal: servis motor, kebutuhan mendadak</span>
+              <span>Rp0 s.d. Rp1.000.000</span>
             </div>
           </div>
+        </div>
+      </Kartu>
 
-          <Catatan>
-            Jendela yang lebih pendek (<b>7 hari</b>) bereaksi paling tajam terhadap perubahan transaksi baru, sedangkan jendela panjang (<b>21 hari</b>) meredam fluktuasi sesaat.
-          </Catatan>
-        </Kartu>
+      {/* Grafik Garis Utama yang Langsung Bergerak Saat Slider Digeser */}
+      <Kartu
+        judul="Grafik Pergerakan Saldo Aktual & Proyeksi Simulasi"
+        sub="Garis hijau akan naik atau turun secara langsung mengikuti pengaturan simulasi di atas"
+      >
+        <LineChart
+          x={hasil.seriGabungan.map((s) => s.tgl)}
+          tinggi={300}
+          garisVertikal={akhirAktualIdx}
+          label="Grafik Proyeksi Saldo Adaptif"
+          seri={[
+            {
+              nama: 'Saldo Aktual (Sep–Nov)',
+              warna: WARNA.biru,
+              nilai: hasil.seriGabungan.map((s) => s.aktual),
+              tebal: 2.5,
+            },
+            {
+              nama: 'Proyeksi Kebiasaan Normal',
+              warna: WARNA.abu,
+              nilai: hasil.seriGabungan.map((s) => s.normal),
+              putus: true,
+              tebal: 2,
+            },
+            {
+              nama: 'Proyeksi Simulasi Pilihanmu',
+              warna: WARNA.hijau,
+              nilai: hasil.seriGabungan.map((s) => s.adaptif),
+              tebal: 2.8,
+            },
+          ]}
+        />
+        <Catatan>
+          Titik awal proyeksi dimulai dari saldo akhir 30 November (<b>{rp(SALDO_30_NOV)}</b>). Garis abu-abu putus-putus menunjukkan jalur jika kebiasaan tidak berubah, sedangkan garis hijau menunjukkan hasil penyesuaianmu hingga 31 Desember 2026.
+        </Catatan>
+      </Kartu>
 
-        <Kartu
-          judul="Perbandingan Proyeksi Lintas Jendela (7, 14, 21 Hari)"
-          sub="Membandingkan hasil akhir Desember 2026 dari ketiga ukuran jendela geser"
-        >
-          <BarChart
-            kategori={['7 Hari', '14 Hari', '21 Hari']}
-            seri={[
-              { nama: 'Moving Average', warna: WARNA.navy, nilai: [m7.maDes, m14.maDes, m21.maDes] },
-              { nama: 'Rolling Regression', warna: WARNA.oranye, nilai: [m7.rrDes, m14.rrDes, m21.rrDes] },
-            ]}
-          />
-          <Catatan>
-            Jika kedua batang pada jendela tertentu berdekatan, artinya tren kenaikan saldo harian cenderung konsisten dan tidak banyak dipengaruhi lonjakan satu hari.
-          </Catatan>
-        </Kartu>
-      </div>
-
-      {/* Tabel Evaluasi Akurasi & Log Uji November */}
+      {/* Grid 2 Diagram Tambahan yang Ikut Berubah Dinamis */}
       <div className="grid g2">
         <Kartu
-          judul="Evaluasi Akurasi Model per Jendela (1–30 Nov)"
-          sub="Perbandingan rata-rata kesalahan absolut (MAE) dan RMSE"
+          judul="Perbandingan Arus Kas Bulan Desember"
+          sub="Diagram batang pemasukan, pengeluaran, dan saldo akhir hasil simulasi"
         >
-          <div className="gulir">
-            <table>
-              <thead>
-                <tr>
-                  <th>Ukuran Jendela</th>
-                  <th className="n">MAE Moving Avg</th>
-                  <th className="n">MAE Rolling Reg</th>
-                  <th className="n">Proyeksi Des (RR)</th>
-                </tr>
-              </thead>
-              <tbody>
-                {perbandinganJendela.map((item) => {
-                  const aktif = item.data.P === P
-                  return (
-                    <tr
-                      key={item.jendela}
-                      style={aktif ? { background: 'var(--lembut)', fontWeight: 600 } : undefined}
-                    >
-                      <td>
-                        {item.jendela}{' '}
-                        {aktif && <Lencana jenis="hijau">Aktif</Lencana>}
-                      </td>
-                      <td className="n">{rp(item.data.ukMA.mae)}</td>
-                      <td className="n">{rp(item.data.ukRR.mae)}</td>
-                      <td className="n"><b>{rp(item.data.rrDes)}</b></td>
-                    </tr>
-                  )
-                })}
-              </tbody>
-            </table>
-          </div>
-          <Catatan>
-            <b>MAE (Mean Absolute Error)</b> mengukur rata-rata selisih harian antara prediksi dan saldo asli selama November. Semakin kecil nilainya, semakin presisi model tersebut.
-          </Catatan>
+          <BarChart
+            kategori={['Total Pemasukan', 'Total Pengeluaran', 'Saldo Akhir 31 Des']}
+            seri={[
+              {
+                nama: 'Kondisi Normal',
+                warna: WARNA.abu,
+                nilai: [RATA_MASUK * 31, RATA_KELUAR * 31, Math.max(0, hasil.saldoAkhirNormal)],
+              },
+              {
+                nama: 'Hasil Simulasi',
+                warna: WARNA.biru,
+                nilai: [hasil.totalMasukDes, hasil.totalKeluarDes, Math.max(0, hasil.saldoAkhirAdaptif)],
+              },
+            ]}
+          />
         </Kartu>
 
         <Kartu
-          judul={`Sampel Uji Adaptif Mingguan (November · Jendela ${P}h)`}
-          sub="Melacak seberapa dekat prediksi terhadap saldo aktual tiap minggu"
+          judul="Komposisi Arus Kas Desember (Hasil Simulasi)"
+          sub="Proporsi antara dana yang terpakai untuk pengeluaran dan sisa kas bersih"
         >
-          <div className="gulir">
-            <table>
-              <thead>
-                <tr>
-                  <th>Tanggal</th>
-                  <th className="n">Saldo Aktual</th>
-                  <th className="n">Prediksi MA</th>
-                  <th className="n">Prediksi RR</th>
-                </tr>
-              </thead>
-              <tbody>
-                {logNovember.map((row) => (
-                  <tr key={row.tgl}>
-                    <td><b>{tglPendek(row.tgl)}</b></td>
-                    <td className="n">{rp(row.aktual)}</td>
-                    <td className="n">
-                      {rp(row.ma)}
-                      {row.errMA != null && (
-                        <div className={Math.abs(row.errMA) <= m.ukMA.mae ? 'pos' : 'redup'} style={{ fontSize: 11.5 }}>
-                          {row.errMA >= 0 ? `+${rp(row.errMA)}` : rp(row.errMA)}
-                        </div>
-                      )}
-                    </td>
-                    <td className="n">
-                      {rp(row.rr)}
-                      {row.errRR != null && (
-                        <div className={Math.abs(row.errRR) <= m.ukRR.mae ? 'pos' : 'redup'} style={{ fontSize: 11.5 }}>
-                          {row.errRR >= 0 ? `+${rp(row.errRR)}` : rp(row.errRR)}
-                        </div>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <Donat
+            item={[
+              {
+                nama: 'Pengeluaran Desember',
+                nilai: hasil.totalKeluarDes,
+                warna: WARNA.oranye,
+              },
+              {
+                nama: 'Sisa Saldo Akhir (31 Des)',
+                nilai: Math.max(0, hasil.saldoAkhirAdaptif),
+                warna: WARNA.hijau,
+              },
+            ]}
+            formatNilai={(i) => rp(i.nilai)}
+          />
           <Catatan>
-            Angka kecil di bawah nominal prediksi menunjukkan selisih (<i>error</i>) terhadap saldo aktual pada tanggal tersebut.
+            Jika <b>Sisa Saldo Akhir</b> lebih besar dari pengeluaran bulanan, kondisi keuanganmu berada di zona aman untuk menutup tahun 2026.
           </Catatan>
         </Kartu>
       </div>
+
+      {/* Tabel Rincian Perkembangan Saldo per Minggu di Bulan Desember */}
+      <Kartu
+        judul="Rincian Perkembangan Saldo per Minggu (Desember 2026)"
+        sub="Tabel proyeksi bertahap setiap minggu yang ikut terhitung ulang secara otomatis"
+      >
+        <div className="gulir">
+          <table>
+            <thead>
+              <tr>
+                <th>Periode Desember</th>
+                <th className="n">Saldo Jalur Normal</th>
+                <th className="n">Saldo Hasil Simulasi</th>
+                <th className="n">Selisih Dampak</th>
+              </tr>
+            </thead>
+            <tbody>
+              {hasil.tabelMingguan.map((row) => (
+                <tr key={row.label}>
+                  <td><b>{row.label}</b></td>
+                  <td className="n redup">{rp(row.saldoNormal)}</td>
+                  <td className="n"><b>{rp(row.saldoAdaptif)}</b></td>
+                  <td className={`n ${row.selisih >= 0 ? 'pos' : 'neg'}`}>
+                    {row.selisih >= 0 ? `+${rp(row.selisih)}` : rp(row.selisih)}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+            <tfoot>
+              <tr>
+                <td>Posisi Akhir (31 Desember 2026)</td>
+                <td className="n">{rp(hasil.saldoAkhirNormal)}</td>
+                <td className="n">{rp(hasil.saldoAkhirAdaptif)}</td>
+                <td className={`n ${hasil.selisihAkhir >= 0 ? 'pos' : 'neg'}`}>
+                  {hasil.selisihAkhir >= 0 ? `+${rp(hasil.selisihAkhir)}` : rp(hasil.selisihAkhir)}
+                </td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </Kartu>
     </>
   )
 }
