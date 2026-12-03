@@ -1,40 +1,31 @@
 {
  "tx": [
   {
+   "akun": "Blu BCA",
+   "tgl": "2026-09-01",
+   "ket": "Uang Harian",
+   "kat": "Uang Harian",
+   "masuk": 100000,
+   "keluar": 0,
+   "simulasi": false
+  },
+  {
    "akun": "Cash",
    "tgl": "2026-09-01",
    "ket": "Uang Harian",
    "kat": "Uang Harian",
-   "masuk": 30000,
+   "masuk": 50000,
    "keluar": 0,
-   "simulasi": true
+   "simulasi": false
   },
   {
    "akun": "Cash",
-   "tgl": "2026-09-02",
-   "ket": "Uang Harian",
-   "kat": "Uang Harian",
-   "masuk": 35000,
-   "keluar": 0,
-   "simulasi": true
-  },
-  {
-   "akun": "Cash",
-   "tgl": "2026-09-02",
-   "ket": "Pembelian Minuman",
+   "tgl": "2026-09-01",
+   "ket": "Pembelian Makanan",
    "kat": "Jajan/Makanan",
    "masuk": 0,
-   "keluar": 22000,
-   "simulasi": true
-  },
-  {
-   "akun": "Cash",
-   "tgl": "2026-09-02",
-   "ket": "Pembelian Minuman",
-   "kat": "Jajan/Makanan",
-   "masuk": 0,
-   "keluar": 22000,
-   "simulasi": true
+   "keluar": 20000,
+   "simulasi": false
   },
   {
    "akun": "Cash",
@@ -43,214 +34,106 @@
    "kat": "Transport",
    "masuk": 0,
    "keluar": 20000,
-   "simulasi": true
+   "simulasi": false
   },
   {
-   "akun": "Cash",
+   "akun": "Blu BCA",
    "tgl": "2026-09-03",
-   "ket": "Uang Harian",
-   "kat": "Uang Harian",
-   "masuk": 25000,
-   "keluar": 0,
-   "simulasi": true
+   "ket": "Paket Data Internet",
+   "kat": "Kebutuhan",
+   "masuk": 0,
+   "keluar": 55000,
+   "simulasi": false
   },
   {
    "akun": "Cash",
    "tgl": "2026-09-04",
    "ket": "Uang Harian",
    "kat": "Uang Harian",
-   "masuk": 20000,
+   "masuk": 35000,
    "keluar": 0,
-   "simulasi": true
+   "simulasi": false
   },
   {
    "akun": "Cash",
    "tgl": "2026-09-04",
+   "ket": "Pembelian Makanan",
+   "kat": "Jajan/Makanan",
+   "masuk": 0,
+   "keluar": 18000,
+   "simulasi": false
+  },
+  {
+   "akun": "Blu BCA",
+   "tgl": "2026-09-06",
+   "ket": "Penjualan Item Game",
+   "kat": "Penjualan Game",
+   "masuk": 135000,
+   "keluar": 0,
+   "simulasi": false
+  },
+  {
+   "akun": "Blu BCA",
+   "tgl": "2026-09-06",
+   "ket": "Pembelian Makanan Online",
+   "kat": "Jajan/Makanan",
+   "masuk": 0,
+   "keluar": 44000,
+   "simulasi": false
+  },
+  {
+   "akun": "Cash",
+   "tgl": "2026-09-08",
+   "ket": "Uang Harian",
+   "kat": "Uang Harian",
+   "masuk": 30000,
+   "keluar": 0,
+   "simulasi": false
+  },
+  {
+   "akun": "Cash",
+   "tgl": "2026-09-08",
+   "ket": "Print & Modul Kuliah",
+   "kat": "Kebutuhan",
+   "masuk": 0,
+   "keluar": 16000,
+   "simulasi": false
+  },
+  {
+   "akun": "Blu BCA",
+   "tgl": "2026-09-10",
+   "ket": "Uang Harian",
+   "kat": "Uang Harian",
+   "masuk": 110000,
+   "keluar": 0,
+   "simulasi": false
+  },
+  {
+   "akun": "Blu BCA",
+   "tgl": "2026-09-10",
+   "ket": "Pembelian Makanan",
+   "kat": "Jajan/Makanan",
+   "masuk": 0,
+   "keluar": 28000,
+   "simulasi": false
+  },
+  {
+   "akun": "Cash",
+   "tgl": "2026-09-12",
    "ket": "Potong Rambut",
    "kat": "Kebutuhan",
    "masuk": 0,
    "keluar": 35000,
-   "simulasi": true
-  },
-  {
-   "akun": "Cash",
-   "tgl": "2026-09-05",
-   "ket": "Uang Harian",
-   "kat": "Uang Harian",
-   "masuk": 25000,
-   "keluar": 0,
-   "simulasi": true
-  },
-  {
-   "akun": "Cash",
-   "tgl": "2026-09-06",
-   "ket": "Uang Harian",
-   "kat": "Uang Harian",
-   "masuk": 25000,
-   "keluar": 0,
-   "simulasi": true
-  },
-  {
-   "akun": "Cash",
-   "tgl": "2026-09-06",
-   "ket": "Pembelian Makanan",
-   "kat": "Jajan/Makanan",
-   "masuk": 0,
-   "keluar": 12000,
-   "simulasi": true
-  },
-  {
-   "akun": "Blu BCA",
-   "tgl": "2026-09-07",
-   "ket": "Penjualan Item Game",
-   "kat": "Penjualan Game",
-   "masuk": 41000,
-   "keluar": 0,
-   "simulasi": true
-  },
-  {
-   "akun": "Cash",
-   "tgl": "2026-09-07",
-   "ket": "Uang Harian",
-   "kat": "Uang Harian",
-   "masuk": 25000,
-   "keluar": 0,
-   "simulasi": true
-  },
-  {
-   "akun": "Cash",
-   "tgl": "2026-09-07",
-   "ket": "Pembelian Minuman",
-   "kat": "Jajan/Makanan",
-   "masuk": 0,
-   "keluar": 24000,
-   "simulasi": true
-  },
-  {
-   "akun": "Cash",
-   "tgl": "2026-09-07",
-   "ket": "Pembelian Bensin",
-   "kat": "Transport",
-   "masuk": 0,
-   "keluar": 20000,
-   "simulasi": true
-  },
-  {
-   "akun": "Cash",
-   "tgl": "2026-09-08",
-   "ket": "Uang Harian",
-   "kat": "Uang Harian",
-   "masuk": 30000,
-   "keluar": 0,
-   "simulasi": true
-  },
-  {
-   "akun": "Cash",
-   "tgl": "2026-09-08",
-   "ket": "Pembelian Makanan",
-   "kat": "Jajan/Makanan",
-   "masuk": 0,
-   "keluar": 11000,
-   "simulasi": true
-  },
-  {
-   "akun": "Cash",
-   "tgl": "2026-09-09",
-   "ket": "Uang Harian",
-   "kat": "Uang Harian",
-   "masuk": 25000,
-   "keluar": 0,
-   "simulasi": true
-  },
-  {
-   "akun": "Cash",
-   "tgl": "2026-09-10",
-   "ket": "Uang Harian",
-   "kat": "Uang Harian",
-   "masuk": 20000,
-   "keluar": 0,
-   "simulasi": true
-  },
-  {
-   "akun": "Cash",
-   "tgl": "2026-09-11",
-   "ket": "Uang Harian",
-   "kat": "Uang Harian",
-   "masuk": 30000,
-   "keluar": 0,
-   "simulasi": true
-  },
-  {
-   "akun": "Cash",
-   "tgl": "2026-09-11",
-   "ket": "Pembelian Minuman",
-   "kat": "Jajan/Makanan",
-   "masuk": 0,
-   "keluar": 11000,
-   "simulasi": true
-  },
-  {
-   "akun": "Cash",
-   "tgl": "2026-09-11",
-   "ket": "Pembelian Bensin",
-   "kat": "Transport",
-   "masuk": 0,
-   "keluar": 25000,
-   "simulasi": true
-  },
-  {
-   "akun": "Cash",
-   "tgl": "2026-09-11",
-   "ket": "Pembelian Makanan",
-   "kat": "Jajan/Makanan",
-   "masuk": 0,
-   "keluar": 22000,
-   "simulasi": true
-  },
-  {
-   "akun": "Blu BCA",
-   "tgl": "2026-09-12",
-   "ket": "Pembelian Kuota Internet",
-   "kat": "Kebutuhan",
-   "masuk": 0,
-   "keluar": 30000,
-   "simulasi": true
-  },
-  {
-   "akun": "Cash",
-   "tgl": "2026-09-12",
-   "ket": "Uang Harian",
-   "kat": "Uang Harian",
-   "masuk": 20000,
-   "keluar": 0,
-   "simulasi": true
-  },
-  {
-   "akun": "Cash",
-   "tgl": "2026-09-13",
-   "ket": "Uang Harian",
-   "kat": "Uang Harian",
-   "masuk": 30000,
-   "keluar": 0,
-   "simulasi": true
-  },
-  {
-   "akun": "Blu BCA",
-   "tgl": "2026-09-14",
-   "ket": "Penjualan Item Game",
-   "kat": "Penjualan Game",
-   "masuk": 41000,
-   "keluar": 0,
-   "simulasi": true
+   "simulasi": false
   },
   {
    "akun": "Cash",
    "tgl": "2026-09-14",
-   "ket": "Pembelian Makanan",
-   "kat": "Jajan/Makanan",
-   "masuk": 0,
-   "keluar": 20000,
-   "simulasi": true
+   "ket": "Uang Harian",
+   "kat": "Uang Harian",
+   "masuk": 40000,
+   "keluar": 0,
+   "simulasi": false
   },
   {
    "akun": "Cash",
@@ -259,331 +142,124 @@
    "kat": "Transport",
    "masuk": 0,
    "keluar": 20000,
-   "simulasi": true
+   "simulasi": false
   },
   {
    "akun": "Blu BCA",
    "tgl": "2026-09-15",
+   "ket": "Pembelian Minuman",
+   "kat": "Jajan/Makanan",
+   "masuk": 0,
+   "keluar": 15000,
+   "simulasi": false
+  },
+  {
+   "akun": "Blu BCA",
+   "tgl": "2026-09-17",
+   "ket": "Penjualan Item Game",
+   "kat": "Penjualan Game",
+   "masuk": 125000,
+   "keluar": 0,
+   "simulasi": false
+  },
+  {
+   "akun": "Blu BCA",
+   "tgl": "2026-09-17",
    "ket": "Pembelian Top Up Game",
    "kat": "Jajan/Makanan",
    "masuk": 0,
    "keluar": 50000,
-   "simulasi": true
-  },
-  {
-   "akun": "Cash",
-   "tgl": "2026-09-15",
-   "ket": "Uang Harian",
-   "kat": "Uang Harian",
-   "masuk": 25000,
-   "keluar": 0,
-   "simulasi": true
-  },
-  {
-   "akun": "Cash",
-   "tgl": "2026-09-15",
-   "ket": "Pembelian Makanan",
-   "kat": "Jajan/Makanan",
-   "masuk": 0,
-   "keluar": 24000,
-   "simulasi": true
-  },
-  {
-   "akun": "Cash",
-   "tgl": "2026-09-16",
-   "ket": "Uang Harian",
-   "kat": "Uang Harian",
-   "masuk": 30000,
-   "keluar": 0,
-   "simulasi": true
-  },
-  {
-   "akun": "Cash",
-   "tgl": "2026-09-16",
-   "ket": "Pembelian Makanan",
-   "kat": "Jajan/Makanan",
-   "masuk": 0,
-   "keluar": 12000,
-   "simulasi": true
-  },
-  {
-   "akun": "Cash",
-   "tgl": "2026-09-17",
-   "ket": "Uang Harian",
-   "kat": "Uang Harian",
-   "masuk": 35000,
-   "keluar": 0,
-   "simulasi": true
+   "simulasi": false
   },
   {
    "akun": "Blu BCA",
-   "tgl": "2026-09-18",
-   "ket": "Penjualan Item Game",
-   "kat": "Penjualan Game",
-   "masuk": 20000,
+   "tgl": "2026-09-19",
+   "ket": "Uang Harian",
+   "kat": "Uang Harian",
+   "masuk": 95000,
    "keluar": 0,
-   "simulasi": true
+   "simulasi": false
   },
   {
    "akun": "Blu BCA",
-   "tgl": "2026-09-18",
-   "ket": "Penjualan Item Game",
-   "kat": "Penjualan Game",
-   "masuk": 24000,
-   "keluar": 0,
-   "simulasi": true
-  },
-  {
-   "akun": "Cash",
-   "tgl": "2026-09-18",
-   "ket": "Uang Harian",
-   "kat": "Uang Harian",
-   "masuk": 25000,
-   "keluar": 0,
-   "simulasi": true
-  },
-  {
-   "akun": "Cash",
-   "tgl": "2026-09-18",
-   "ket": "Pembelian Makanan",
-   "kat": "Jajan/Makanan",
-   "masuk": 0,
-   "keluar": 20000,
-   "simulasi": true
-  },
-  {
-   "akun": "Cash",
-   "tgl": "2026-09-18",
-   "ket": "Pembelian Makanan",
-   "kat": "Jajan/Makanan",
-   "masuk": 0,
-   "keluar": 11000,
-   "simulasi": true
-  },
-  {
-   "akun": "Cash",
-   "tgl": "2026-09-18",
-   "ket": "Pembelian Bensin",
-   "kat": "Transport",
-   "masuk": 0,
-   "keluar": 25000,
-   "simulasi": true
-  },
-  {
-   "akun": "Cash",
-   "tgl": "2026-09-18",
-   "ket": "Print Tugas",
-   "kat": "Kebutuhan",
-   "masuk": 0,
-   "keluar": 12000,
-   "simulasi": true
-  },
-  {
-   "akun": "Cash",
    "tgl": "2026-09-19",
    "ket": "Pembelian Makanan",
    "kat": "Jajan/Makanan",
    "masuk": 0,
-   "keluar": 15000,
-   "simulasi": true
+   "keluar": 32000,
+   "simulasi": false
   },
   {
    "akun": "Blu BCA",
-   "tgl": "2026-09-21",
-   "ket": "Penjualan Item Game",
-   "kat": "Penjualan Game",
-   "masuk": 24000,
-   "keluar": 0,
-   "simulasi": true
-  },
-  {
-   "akun": "Cash",
-   "tgl": "2026-09-21",
-   "ket": "Uang Harian",
-   "kat": "Uang Harian",
-   "masuk": 20000,
-   "keluar": 0,
-   "simulasi": true
-  },
-  {
-   "akun": "Cash",
-   "tgl": "2026-09-22",
-   "ket": "Pembelian Makanan",
-   "kat": "Jajan/Makanan",
-   "masuk": 0,
-   "keluar": 25000,
-   "simulasi": true
-  },
-  {
-   "akun": "Cash",
-   "tgl": "2026-09-22",
-   "ket": "Pembelian Bensin",
-   "kat": "Transport",
-   "masuk": 0,
-   "keluar": 25000,
-   "simulasi": true
-  },
-  {
-   "akun": "Blu BCA",
-   "tgl": "2026-09-23",
-   "ket": "Pembelian Makanan",
-   "kat": "Jajan/Makanan",
-   "masuk": 0,
-   "keluar": 10000,
-   "simulasi": true
-  },
-  {
-   "akun": "Cash",
-   "tgl": "2026-09-23",
-   "ket": "Uang Harian",
-   "kat": "Uang Harian",
-   "masuk": 25000,
-   "keluar": 0,
-   "simulasi": true
-  },
-  {
-   "akun": "Cash",
-   "tgl": "2026-09-23",
-   "ket": "Pembelian Makanan",
-   "kat": "Jajan/Makanan",
-   "masuk": 0,
-   "keluar": 25000,
-   "simulasi": true
-  },
-  {
-   "akun": "Blu BCA",
-   "tgl": "2026-09-25",
-   "ket": "Penjualan Item Game",
-   "kat": "Penjualan Game",
-   "masuk": 35000,
-   "keluar": 0,
-   "simulasi": true
-  },
-  {
-   "akun": "Blu BCA",
-   "tgl": "2026-09-25",
+   "tgl": "2026-09-20",
    "ket": "Pembayaran Cloud Server",
    "kat": "Kebutuhan",
    "masuk": 0,
    "keluar": 18100,
-   "simulasi": true
-  },
-  {
-   "akun": "Blu BCA",
-   "tgl": "2026-09-25",
-   "ket": "Pembelian Minuman",
-   "kat": "Jajan/Makanan",
-   "masuk": 0,
-   "keluar": 25000,
-   "simulasi": true
+   "simulasi": false
   },
   {
    "akun": "Cash",
-   "tgl": "2026-09-25",
-   "ket": "Uang Harian",
-   "kat": "Uang Harian",
-   "masuk": 30000,
-   "keluar": 0,
-   "simulasi": true
-  },
-  {
-   "akun": "Cash",
-   "tgl": "2026-09-25",
-   "ket": "Pembelian Makanan",
-   "kat": "Jajan/Makanan",
-   "masuk": 0,
-   "keluar": 10000,
-   "simulasi": true
-  },
-  {
-   "akun": "Cash",
-   "tgl": "2026-09-26",
-   "ket": "Pembelian Bensin",
-   "kat": "Transport",
-   "masuk": 0,
-   "keluar": 20000,
-   "simulasi": true
-  },
-  {
-   "akun": "Cash",
-   "tgl": "2026-09-27",
+   "tgl": "2026-09-22",
    "ket": "Uang Harian",
    "kat": "Uang Harian",
    "masuk": 35000,
    "keluar": 0,
-   "simulasi": true
+   "simulasi": false
+  },
+  {
+   "akun": "Cash",
+   "tgl": "2026-09-22",
+   "ket": "Pembelian Makanan",
+   "kat": "Jajan/Makanan",
+   "masuk": 0,
+   "keluar": 19000,
+   "simulasi": false
+  },
+  {
+   "akun": "Blu BCA",
+   "tgl": "2026-09-24",
+   "ket": "Jasa Setup Database & Web",
+   "kat": "Freelance / Jasa IT",
+   "masuk": 150000,
+   "keluar": 0,
+   "simulasi": false
+  },
+  {
+   "akun": "Blu BCA",
+   "tgl": "2026-09-25",
+   "ket": "Pembelian Makanan Online",
+   "kat": "Jajan/Makanan",
+   "masuk": 0,
+   "keluar": 48000,
+   "simulasi": false
+  },
+  {
+   "akun": "Cash",
+   "tgl": "2026-09-27",
+   "ket": "Pembelian Bensin",
+   "kat": "Transport",
+   "masuk": 0,
+   "keluar": 20000,
+   "simulasi": false
   },
   {
    "akun": "Blu BCA",
    "tgl": "2026-09-28",
-   "ket": "Pembelian Makanan Online",
-   "kat": "Jajan/Makanan",
-   "masuk": 0,
-   "keluar": 42000,
-   "simulasi": true
-  },
-  {
-   "akun": "Cash",
-   "tgl": "2026-09-28",
    "ket": "Uang Harian",
    "kat": "Uang Harian",
-   "masuk": 30000,
+   "masuk": 85000,
    "keluar": 0,
-   "simulasi": true
+   "simulasi": false
   },
   {
-   "akun": "Cash",
-   "tgl": "2026-09-28",
-   "ket": "Pembelian Minuman",
-   "kat": "Jajan/Makanan",
-   "masuk": 0,
-   "keluar": 20000,
-   "simulasi": true
-  },
-  {
-   "akun": "Cash",
-   "tgl": "2026-09-28",
-   "ket": "Pembelian Minuman",
-   "kat": "Jajan/Makanan",
-   "masuk": 0,
-   "keluar": 20000,
-   "simulasi": true
-  },
-  {
-   "akun": "Cash",
+   "akun": "Blu BCA",
    "tgl": "2026-09-29",
    "ket": "Pembelian Makanan",
    "kat": "Jajan/Makanan",
    "masuk": 0,
-   "keluar": 11000,
-   "simulasi": true
-  },
-  {
-   "akun": "Cash",
-   "tgl": "2026-09-30",
-   "ket": "Uang Harian",
-   "kat": "Uang Harian",
-   "masuk": 25000,
-   "keluar": 0,
-   "simulasi": true
-  },
-  {
-   "akun": "Cash",
-   "tgl": "2026-09-30",
-   "ket": "Pembelian Makanan",
-   "kat": "Jajan/Makanan",
-   "masuk": 0,
-   "keluar": 25000,
-   "simulasi": true
-  },
-  {
-   "akun": "Cash",
-   "tgl": "2026-09-30",
-   "ket": "Pembelian Bensin",
-   "kat": "Transport",
-   "masuk": 0,
-   "keluar": 25000,
-   "simulasi": true
+   "keluar": 26000,
+   "simulasi": false
   },
   {
    "akun": "Cash",
@@ -640,16 +316,7 @@
    "simulasi": false
   },
   {
-   "akun": "Cash",
-   "tgl": "2026-10-06",
-   "ket": "Uang Harian",
-   "kat": "Uang Harian",
-   "masuk": 30000,
-   "keluar": 0,
-   "simulasi": false
-  },
-  {
-   "akun": "Cash",
+   "akun": "Blu BCA",
    "tgl": "2026-10-06",
    "ket": "Pembelian Bensin",
    "kat": "Transport",
@@ -658,12 +325,21 @@
    "simulasi": false
   },
   {
+   "akun": "Cash",
+   "tgl": "2026-10-06",
+   "ket": "Uang Harian",
+   "kat": "Uang Harian",
+   "masuk": 30000,
+   "keluar": 0,
+   "simulasi": false
+  },
+  {
    "akun": "Blu BCA",
    "tgl": "2026-10-07",
    "ket": "Pembelian Makanan",
    "kat": "Jajan/Makanan",
    "masuk": 0,
-   "keluar": 19000,
+   "keluar": 38000,
    "simulasi": false
   },
   {
@@ -673,15 +349,6 @@
    "kat": "Uang Harian",
    "masuk": 30000,
    "keluar": 0,
-   "simulasi": false
-  },
-  {
-   "akun": "Cash",
-   "tgl": "2026-10-07",
-   "ket": "Pembelian Makanan",
-   "kat": "Jajan/Makanan",
-   "masuk": 0,
-   "keluar": 19000,
    "simulasi": false
   },
   {
@@ -698,7 +365,7 @@
    "tgl": "2026-10-09",
    "ket": "Penjualan Item Game",
    "kat": "Penjualan Game",
-   "masuk": 41000,
+   "masuk": 141000,
    "keluar": 0,
    "simulasi": false
   },
@@ -707,7 +374,7 @@
    "tgl": "2026-10-09",
    "ket": "Uang Harian",
    "kat": "Uang Harian",
-   "masuk": 20000,
+   "masuk": 19000,
    "keluar": 0,
    "simulasi": false
   },
@@ -717,34 +384,25 @@
    "ket": "Pembelian Makanan",
    "kat": "Jajan/Makanan",
    "masuk": 0,
-   "keluar": 11000,
+   "keluar": 7100,
    "simulasi": false
   },
   {
-   "akun": "Cash",
+   "akun": "Blu BCA",
    "tgl": "2026-10-10",
    "ket": "Uang Harian",
    "kat": "Uang Harian",
-   "masuk": 15000,
+   "masuk": 115000,
    "keluar": 0,
    "simulasi": false
   },
   {
-   "akun": "Cash",
+   "akun": "Blu BCA",
    "tgl": "2026-10-10",
    "ket": "Pembelian Makanan",
    "kat": "Jajan/Makanan",
    "masuk": 0,
-   "keluar": 24000,
-   "simulasi": false
-  },
-  {
-   "akun": "Cash",
-   "tgl": "2026-10-10",
-   "ket": "Pembelian Makanan",
-   "kat": "Jajan/Makanan",
-   "masuk": 0,
-   "keluar": 12000,
+   "keluar": 36000,
    "simulasi": false
   },
   {
@@ -752,12 +410,12 @@
    "tgl": "2026-10-11",
    "ket": "Penjualan Item Game",
    "kat": "Penjualan Game",
-   "masuk": 20000,
+   "masuk": 120000,
    "keluar": 0,
    "simulasi": false
   },
   {
-   "akun": "Cash",
+   "akun": "Blu BCA",
    "tgl": "2026-10-11",
    "ket": "Pembelian Bensin",
    "kat": "Transport",
@@ -766,16 +424,16 @@
    "simulasi": false
   },
   {
-   "akun": "Cash",
+   "akun": "Blu BCA",
    "tgl": "2026-10-12",
    "ket": "Uang Harian",
    "kat": "Uang Harian",
-   "masuk": 20000,
+   "masuk": 120000,
    "keluar": 0,
    "simulasi": false
   },
   {
-   "akun": "Cash",
+   "akun": "Blu BCA",
    "tgl": "2026-10-12",
    "ket": "Pembelian Makanan",
    "kat": "Jajan/Makanan",
@@ -788,7 +446,7 @@
    "tgl": "2026-10-13",
    "ket": "Penjualan Item Game",
    "kat": "Penjualan Game",
-   "masuk": 30000,
+   "masuk": 130000,
    "keluar": 0,
    "simulasi": false
   },
@@ -798,29 +456,11 @@
    "ket": "Pembelian Makanan",
    "kat": "Jajan/Makanan",
    "masuk": 0,
-   "keluar": 25000,
+   "keluar": 41000,
    "simulasi": false
   },
   {
    "akun": "Blu BCA",
-   "tgl": "2026-10-13",
-   "ket": "Pembelian Makanan",
-   "kat": "Jajan/Makanan",
-   "masuk": 0,
-   "keluar": 16000,
-   "simulasi": false
-  },
-  {
-   "akun": "Cash",
-   "tgl": "2026-10-13",
-   "ket": "Uang Harian",
-   "kat": "Uang Harian",
-   "masuk": 20000,
-   "keluar": 0,
-   "simulasi": false
-  },
-  {
-   "akun": "Cash",
    "tgl": "2026-10-13",
    "ket": "Potong Rambut",
    "kat": "Kebutuhan",
@@ -829,21 +469,30 @@
    "simulasi": false
   },
   {
-   "akun": "Cash",
+   "akun": "Blu BCA",
    "tgl": "2026-10-14",
    "ket": "Uang Harian",
    "kat": "Uang Harian",
-   "masuk": 30000,
+   "masuk": 130000,
    "keluar": 0,
    "simulasi": false
   },
   {
-   "akun": "Cash",
+   "akun": "Blu BCA",
    "tgl": "2026-10-14",
    "ket": "Pembelian Makanan",
    "kat": "Jajan/Makanan",
    "masuk": 0,
    "keluar": 11000,
+   "simulasi": false
+  },
+  {
+   "akun": "Blu BCA",
+   "tgl": "2026-10-16",
+   "ket": "Uang Harian",
+   "kat": "Uang Harian",
+   "masuk": 80000,
+   "keluar": 0,
    "simulasi": false
   },
   {
@@ -856,16 +505,7 @@
    "simulasi": false
   },
   {
-   "akun": "Cash",
-   "tgl": "2026-10-16",
-   "ket": "Uang Harian",
-   "kat": "Uang Harian",
-   "masuk": 20000,
-   "keluar": 0,
-   "simulasi": false
-  },
-  {
-   "akun": "Cash",
+   "akun": "Blu BCA",
    "tgl": "2026-10-16",
    "ket": "Pembelian Makanan",
    "kat": "Jajan/Makanan",
@@ -875,37 +515,10 @@
   },
   {
    "akun": "Blu BCA",
-   "tgl": "2026-10-17",
-   "ket": "Penjualan Item Game",
-   "kat": "Penjualan Game",
-   "masuk": 24000,
-   "keluar": 0,
-   "simulasi": false
-  },
-  {
-   "akun": "Blu BCA",
    "tgl": "2026-10-19",
    "ket": "Penjualan Item Game",
    "kat": "Penjualan Game",
-   "masuk": 15000,
-   "keluar": 0,
-   "simulasi": false
-  },
-  {
-   "akun": "Cash",
-   "tgl": "2026-10-19",
-   "ket": "Uang Harian",
-   "kat": "Uang Harian",
-   "masuk": 30000,
-   "keluar": 0,
-   "simulasi": false
-  },
-  {
-   "akun": "Blu BCA",
-   "tgl": "2026-10-20",
-   "ket": "Penjualan Item Game",
-   "kat": "Penjualan Game",
-   "masuk": 10000,
+   "masuk": 119000,
    "keluar": 0,
    "simulasi": false
   },
@@ -928,11 +541,11 @@
    "simulasi": false
   },
   {
-   "akun": "Cash",
-   "tgl": "2026-10-20",
+   "akun": "Blu BCA",
+   "tgl": "2026-10-21",
    "ket": "Uang Harian",
    "kat": "Uang Harian",
-   "masuk": 24000,
+   "masuk": 55000,
    "keluar": 0,
    "simulasi": false
   },
@@ -946,15 +559,6 @@
    "simulasi": false
   },
   {
-   "akun": "Cash",
-   "tgl": "2026-10-21",
-   "ket": "Uang Harian",
-   "kat": "Uang Harian",
-   "masuk": 30000,
-   "keluar": 0,
-   "simulasi": false
-  },
-  {
    "akun": "Blu BCA",
    "tgl": "2026-10-23",
    "ket": "Pembelian Item Game",
@@ -964,44 +568,8 @@
    "simulasi": false
   },
   {
-   "akun": "Blu BCA",
-   "tgl": "2026-10-23",
-   "ket": "Pembelian Makanan",
-   "kat": "Jajan/Makanan",
-   "masuk": 0,
-   "keluar": 20000,
-   "simulasi": false
-  },
-  {
-   "akun": "Cash",
-   "tgl": "2026-10-23",
-   "ket": "Uang Harian",
-   "kat": "Uang Harian",
-   "masuk": 25000,
-   "keluar": 0,
-   "simulasi": false
-  },
-  {
    "akun": "Cash",
    "tgl": "2026-10-26",
-   "ket": "Uang Harian",
-   "kat": "Uang Harian",
-   "masuk": 20000,
-   "keluar": 0,
-   "simulasi": false
-  },
-  {
-   "akun": "Cash",
-   "tgl": "2026-10-26",
-   "ket": "Print Laporan",
-   "kat": "Kebutuhan",
-   "masuk": 0,
-   "keluar": 10000,
-   "simulasi": false
-  },
-  {
-   "akun": "Cash",
-   "tgl": "2026-10-27",
    "ket": "Uang Harian",
    "kat": "Uang Harian",
    "masuk": 35000,
@@ -1011,46 +579,28 @@
   {
    "akun": "Cash",
    "tgl": "2026-10-27",
-   "ket": "Pembelian Bensin",
-   "kat": "Transport",
-   "masuk": 0,
-   "keluar": 20000,
-   "simulasi": false
-  },
-  {
-   "akun": "Cash",
-   "tgl": "2026-10-28",
-   "ket": "Uang Harian",
-   "kat": "Uang Harian",
-   "masuk": 25000,
-   "keluar": 0,
-   "simulasi": false
-  },
-  {
-   "akun": "Cash",
-   "tgl": "2026-10-28",
    "ket": "Pembelian Makanan",
    "kat": "Jajan/Makanan",
    "masuk": 0,
-   "keluar": 14000,
-   "simulasi": false
-  },
-  {
-   "akun": "Cash",
-   "tgl": "2026-10-30",
-   "ket": "Uang Harian",
-   "kat": "Uang Harian",
-   "masuk": 20000,
-   "keluar": 0,
+   "keluar": 18000,
    "simulasi": false
   },
   {
    "akun": "Blu BCA",
-   "tgl": "2026-11-02",
-   "ket": "Penjualan Item Game",
-   "kat": "Penjualan Game",
-   "masuk": 30000,
-   "keluar": 0,
+   "tgl": "2026-10-29",
+   "ket": "Paket Data Internet",
+   "kat": "Kebutuhan",
+   "masuk": 0,
+   "keluar": 55000,
+   "simulasi": false
+  },
+  {
+   "akun": "Blu BCA",
+   "tgl": "2026-11-01",
+   "ket": "Pembelian Bensin",
+   "kat": "Transport",
+   "masuk": 0,
+   "keluar": 60000,
    "simulasi": false
   },
   {
@@ -1058,16 +608,7 @@
    "tgl": "2026-11-02",
    "ket": "Uang Harian",
    "kat": "Uang Harian",
-   "masuk": 25000,
-   "keluar": 0,
-   "simulasi": false
-  },
-  {
-   "akun": "Cash",
-   "tgl": "2026-11-03",
-   "ket": "Uang Harian",
-   "kat": "Uang Harian",
-   "masuk": 20000,
+   "masuk": 40000,
    "keluar": 0,
    "simulasi": false
   },
@@ -1077,25 +618,16 @@
    "ket": "Pembelian Makanan",
    "kat": "Jajan/Makanan",
    "masuk": 0,
-   "keluar": 10000,
+   "keluar": 19000,
    "simulasi": false
   },
   {
-   "akun": "Cash",
+   "akun": "Blu BCA",
    "tgl": "2026-11-04",
-   "ket": "Uang Harian",
-   "kat": "Uang Harian",
-   "masuk": 25000,
-   "keluar": 0,
-   "simulasi": false
-  },
-  {
-   "akun": "Cash",
-   "tgl": "2026-11-04",
-   "ket": "Pembelian Bensin",
-   "kat": "Transport",
+   "ket": "Kebutuhan Lainnya",
+   "kat": "Kebutuhan",
    "masuk": 0,
-   "keluar": 20000,
+   "keluar": 10000,
    "simulasi": false
   },
   {
@@ -1103,17 +635,17 @@
    "tgl": "2026-11-05",
    "ket": "Penjualan Item Game",
    "kat": "Penjualan Game",
-   "masuk": 35000,
+   "masuk": 130000,
    "keluar": 0,
    "simulasi": false
   },
   {
-   "akun": "Cash",
+   "akun": "Blu BCA",
    "tgl": "2026-11-06",
-   "ket": "Uang Harian",
-   "kat": "Uang Harian",
-   "masuk": 20000,
-   "keluar": 0,
+   "ket": "Pembelian Makanan",
+   "kat": "Jajan/Makanan",
+   "masuk": 0,
+   "keluar": 27000,
    "simulasi": false
   },
   {
@@ -1122,70 +654,43 @@
    "ket": "Pembelian Makanan",
    "kat": "Jajan/Makanan",
    "masuk": 0,
-   "keluar": 20000,
-   "simulasi": false
-  },
-  {
-   "akun": "Cash",
-   "tgl": "2026-11-09",
-   "ket": "Uang Harian",
-   "kat": "Uang Harian",
-   "masuk": 30000,
-   "keluar": 0,
+   "keluar": 71900,
    "simulasi": false
   },
   {
    "akun": "Blu BCA",
+   "tgl": "2026-11-09",
+   "ket": "Uang Harian",
+   "kat": "Uang Harian",
+   "masuk": 110000,
+   "keluar": 0,
+   "simulasi": false
+  },
+  {
+   "akun": "Cash",
    "tgl": "2026-11-10",
-   "ket": "Penjualan Item Game",
-   "kat": "Penjualan Game",
+   "ket": "Print & Modul Kuliah",
+   "kat": "Kebutuhan",
+   "masuk": 0,
+   "keluar": 15000,
+   "simulasi": false
+  },
+  {
+   "akun": "Cash",
+   "tgl": "2026-11-12",
+   "ket": "Uang Harian",
+   "kat": "Uang Harian",
    "masuk": 35000,
    "keluar": 0,
    "simulasi": false
   },
   {
    "akun": "Cash",
-   "tgl": "2026-11-10",
-   "ket": "Uang Harian",
-   "kat": "Uang Harian",
-   "masuk": 25000,
-   "keluar": 0,
-   "simulasi": false
-  },
-  {
-   "akun": "Cash",
-   "tgl": "2026-11-11",
-   "ket": "Uang Harian",
-   "kat": "Uang Harian",
-   "masuk": 20000,
-   "keluar": 0,
-   "simulasi": false
-  },
-  {
-   "akun": "Cash",
-   "tgl": "2026-11-11",
-   "ket": "Pembelian Bensin",
-   "kat": "Transport",
-   "masuk": 0,
-   "keluar": 20000,
-   "simulasi": false
-  },
-  {
-   "akun": "Blu BCA",
    "tgl": "2026-11-12",
-   "ket": "Penjualan Item Game",
-   "kat": "Penjualan Game",
-   "masuk": 150000,
-   "keluar": 0,
-   "simulasi": false
-  },
-  {
-   "akun": "Cash",
-   "tgl": "2026-11-13",
-   "ket": "Uang Harian",
-   "kat": "Uang Harian",
-   "masuk": 20000,
-   "keluar": 0,
+   "ket": "Pembelian Makanan",
+   "kat": "Jajan/Makanan",
+   "masuk": 0,
+   "keluar": 21000,
    "simulasi": false
   },
   {
@@ -1193,72 +698,27 @@
    "tgl": "2026-11-14",
    "ket": "Penjualan Item Game",
    "kat": "Penjualan Game",
-   "masuk": 120000,
+   "masuk": 125000,
    "keluar": 0,
    "simulasi": false
   },
   {
    "akun": "Blu BCA",
-   "tgl": "2026-11-16",
-   "ket": "Penjualan Item Game",
-   "kat": "Penjualan Game",
-   "masuk": 60000,
-   "keluar": 0,
-   "simulasi": true
-  },
-  {
-   "akun": "Cash",
-   "tgl": "2026-11-16",
-   "ket": "Uang Harian",
-   "kat": "Uang Harian",
-   "masuk": 35000,
-   "keluar": 0,
-   "simulasi": true
-  },
-  {
-   "akun": "Cash",
-   "tgl": "2026-11-16",
-   "ket": "Pembelian Minuman",
+   "tgl": "2026-11-15",
+   "ket": "Pembelian Makanan Online",
    "kat": "Jajan/Makanan",
    "masuk": 0,
-   "keluar": 15000,
-   "simulasi": true
-  },
-  {
-   "akun": "Cash",
-   "tgl": "2026-11-17",
-   "ket": "Uang Harian",
-   "kat": "Uang Harian",
-   "masuk": 25000,
-   "keluar": 0,
-   "simulasi": true
+   "keluar": 42000,
+   "simulasi": false
   },
   {
    "akun": "Blu BCA",
-   "tgl": "2026-11-18",
-   "ket": "Penjualan Item Game",
-   "kat": "Penjualan Game",
-   "masuk": 45000,
-   "keluar": 0,
-   "simulasi": true
-  },
-  {
-   "akun": "Cash",
-   "tgl": "2026-11-18",
+   "tgl": "2026-11-17",
    "ket": "Uang Harian",
    "kat": "Uang Harian",
-   "masuk": 25000,
+   "masuk": 100000,
    "keluar": 0,
-   "simulasi": true
-  },
-  {
-   "akun": "Cash",
-   "tgl": "2026-11-18",
-   "ket": "Pembelian Makanan",
-   "kat": "Jajan/Makanan",
-   "masuk": 0,
-   "keluar": 11000,
-   "simulasi": true
+   "simulasi": false
   },
   {
    "akun": "Cash",
@@ -1267,25 +727,34 @@
    "kat": "Transport",
    "masuk": 0,
    "keluar": 20000,
-   "simulasi": true
+   "simulasi": false
   },
   {
-   "akun": "Cash",
+   "akun": "Blu BCA",
    "tgl": "2026-11-20",
-   "ket": "Pembelian Makanan",
+   "ket": "Pembayaran Cloud Server",
+   "kat": "Kebutuhan",
+   "masuk": 0,
+   "keluar": 18100,
+   "simulasi": false
+  },
+  {
+   "akun": "Blu BCA",
+   "tgl": "2026-11-20",
+   "ket": "Pembelian Minuman",
    "kat": "Jajan/Makanan",
    "masuk": 0,
-   "keluar": 12000,
-   "simulasi": true
+   "keluar": 14000,
+   "simulasi": false
   },
   {
    "akun": "Cash",
    "tgl": "2026-11-22",
-   "ket": "Print Laporan",
-   "kat": "Kebutuhan",
-   "masuk": 0,
-   "keluar": 10000,
-   "simulasi": true
+   "ket": "Uang Harian",
+   "kat": "Uang Harian",
+   "masuk": 40000,
+   "keluar": 0,
+   "simulasi": false
   },
   {
    "akun": "Cash",
@@ -1293,97 +762,196 @@
    "ket": "Pembelian Makanan",
    "kat": "Jajan/Makanan",
    "masuk": 0,
-   "keluar": 15000,
-   "simulasi": true
+   "keluar": 22000,
+   "simulasi": false
   },
   {
-   "akun": "Cash",
-   "tgl": "2026-11-24",
-   "ket": "Uang Harian",
-   "kat": "Uang Harian",
-   "masuk": 30000,
-   "keluar": 0,
-   "simulasi": true
-  },
-  {
-   "akun": "Cash",
+   "akun": "Blu BCA",
    "tgl": "2026-11-25",
-   "ket": "Uang Harian",
-   "kat": "Uang Harian",
-   "masuk": 20000,
+   "ket": "Penjualan Item Game",
+   "kat": "Penjualan Game",
+   "masuk": 140000,
    "keluar": 0,
-   "simulasi": true
-  },
-  {
-   "akun": "Cash",
-   "tgl": "2026-11-25",
-   "ket": "Pembelian Bensin",
-   "kat": "Transport",
-   "masuk": 0,
-   "keluar": 20000,
-   "simulasi": true
+   "simulasi": false
   },
   {
    "akun": "Blu BCA",
    "tgl": "2026-11-26",
-   "ket": "Penjualan Item Game",
-   "kat": "Penjualan Game",
+   "ket": "Pembelian Top Up Game",
+   "kat": "Jajan/Makanan",
+   "masuk": 0,
+   "keluar": 45000,
+   "simulasi": false
+  },
+  {
+   "akun": "Blu BCA",
+   "tgl": "2026-11-28",
+   "ket": "Uang Harian",
+   "kat": "Uang Harian",
+   "masuk": 95000,
+   "keluar": 0,
+   "simulasi": false
+  },
+  {
+   "akun": "Blu BCA",
+   "tgl": "2026-11-28",
+   "ket": "Paket Data Internet",
+   "kat": "Kebutuhan",
+   "masuk": 0,
+   "keluar": 55000,
+   "simulasi": false
+  },
+  {
+   "akun": "Blu BCA",
+   "tgl": "2026-11-30",
+   "ket": "Pembelian Makanan",
+   "kat": "Jajan/Makanan",
+   "masuk": 0,
+   "keluar": 24000,
+   "simulasi": false
+  },
+  {
+   "akun": "Blu BCA",
+   "tgl": "2026-12-01",
+   "ket": "Uang Harian",
+   "kat": "Uang Harian",
+   "masuk": 110000,
+   "keluar": 0,
+   "simulasi": true
+  },
+  {
+   "akun": "Cash",
+   "tgl": "2026-12-01",
+   "ket": "Uang Harian",
+   "kat": "Uang Harian",
    "masuk": 45000,
    "keluar": 0,
    "simulasi": true
   },
   {
+   "akun": "Cash",
+   "tgl": "2026-12-01",
+   "ket": "Pembelian Makanan",
+   "kat": "Jajan/Makanan",
+   "masuk": 0,
+   "keluar": 24000,
+   "simulasi": true
+  },
+  {
    "akun": "Blu BCA",
-   "tgl": "2026-11-27",
+   "tgl": "2026-12-02",
    "ket": "Pembelian Makanan",
    "kat": "Jajan/Makanan",
    "masuk": 0,
-   "keluar": 16000,
+   "keluar": 31000,
    "simulasi": true
   },
   {
    "akun": "Cash",
-   "tgl": "2026-11-27",
+   "tgl": "2026-12-03",
+   "ket": "Pembelian Bensin",
+   "kat": "Transport",
+   "masuk": 0,
+   "keluar": 18000,
+   "simulasi": true
+  },
+  {
+   "akun": "Blu BCA",
+   "tgl": "2026-12-04",
+   "ket": "Pembelian Makanan Online",
+   "kat": "Jajan/Makanan",
+   "masuk": 0,
+   "keluar": 45000,
+   "simulasi": true
+  },
+  {
+   "akun": "Cash",
+   "tgl": "2026-12-05",
    "ket": "Uang Harian",
    "kat": "Uang Harian",
-   "masuk": 25000,
+   "masuk": 40000,
    "keluar": 0,
    "simulasi": true
   },
   {
    "akun": "Cash",
-   "tgl": "2026-11-27",
+   "tgl": "2026-12-05",
    "ket": "Pembelian Makanan",
    "kat": "Jajan/Makanan",
    "masuk": 0,
-   "keluar": 11000,
+   "keluar": 22000,
    "simulasi": true
   },
   {
-   "akun": "Cash",
-   "tgl": "2026-11-27",
-   "ket": "Pembelian Minuman",
-   "kat": "Jajan/Makanan",
-   "masuk": 0,
-   "keluar": 11000,
-   "simulasi": true
-  },
-  {
-   "akun": "Cash",
-   "tgl": "2026-11-29",
-   "ket": "Uang Harian",
-   "kat": "Uang Harian",
-   "masuk": 30000,
+   "akun": "Blu BCA",
+   "tgl": "2026-12-06",
+   "ket": "Penjualan Item Game",
+   "kat": "Penjualan Game",
+   "masuk": 135000,
    "keluar": 0,
    "simulasi": true
   },
   {
+   "akun": "Blu BCA",
+   "tgl": "2026-12-06",
+   "ket": "Pembelian Top Up Game",
+   "kat": "Jajan/Makanan",
+   "masuk": 0,
+   "keluar": 65000,
+   "simulasi": true
+  },
+  {
    "akun": "Cash",
-   "tgl": "2026-11-30",
+   "tgl": "2026-12-07",
+   "ket": "Pembelian Makanan",
+   "kat": "Jajan/Makanan",
+   "masuk": 0,
+   "keluar": 19000,
+   "simulasi": true
+  },
+  {
+   "akun": "Blu BCA",
+   "tgl": "2026-12-08",
+   "ket": "Uang Harian",
+   "kat": "Uang Harian",
+   "masuk": 90000,
+   "keluar": 0,
+   "simulasi": true
+  },
+  {
+   "akun": "Blu BCA",
+   "tgl": "2026-12-08",
+   "ket": "Pembelian Makanan",
+   "kat": "Jajan/Makanan",
+   "masuk": 0,
+   "keluar": 28000,
+   "simulasi": true
+  },
+  {
+   "akun": "Cash",
+   "tgl": "2026-12-09",
    "ket": "Uang Harian",
    "kat": "Uang Harian",
    "masuk": 35000,
    "keluar": 0,
+   "simulasi": true
+  },
+  {
+   "akun": "Cash",
+   "tgl": "2026-12-09",
+   "ket": "Potong Rambut",
+   "kat": "Kebutuhan",
+   "masuk": 0,
+   "keluar": 35000,
+   "simulasi": true
+  },
+  {
+   "akun": "Blu BCA",
+   "tgl": "2026-12-10",
+   "ket": "Pembelian Makanan",
+   "kat": "Jajan/Makanan",
+   "masuk": 0,
+   "keluar": 21000,
    "simulasi": true
   }
  ],

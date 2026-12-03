@@ -1,5 +1,4 @@
 import { useMemo, useState } from 'react'
-import data from '../data/data.json'
 import { rp, sum } from '../lib/format'
 import { useLokal } from '../lib/useLokal'
 import { Kartu, Angka, PilihBulan, Lencana, Catatan } from '../components/Ui'
@@ -8,7 +7,7 @@ import { BarChart, Cincin, WARNA } from '../components/Charts'
 const POS_KELUAR = [
   { k: 'Jajan/Makanan', warna: WARNA.oranye, defaultPotong: 25, ket: 'Kopi, makan di luar, camilan' },
   { k: 'Transport', warna: WARNA.biru, defaultPotong: 15, ket: 'Bensin, parkir, ongkos' },
-  { k: 'Kebutuhan', warna: WARNA.ungu, defaultPotong: 10, ket: 'Potong rambut, keperluan harian' },
+  { k: 'Kebutuhan', warna: WARNA.ungu, defaultPotong: 10, ket: 'Potong rambut, server, keperluan harian' },
 ]
 
 const PRESET = [
@@ -17,24 +16,29 @@ const PRESET = [
   { id: 'agresif', nama: 'Fokus Target', pot: { 'Jajan/Makanan': 40, Transport: 20, Kebutuhan: 15 } },
 ]
 
-export default function Optimasi() {
+export default function Optimasi({ dataset }) {
   const [bulan, setBulan] = useState('all')
   const [potong, setPotong] = useLokal(
     'optimasi-potong-v2',
     Object.fromEntries(POS_KELUAR.map((p) => [p.k, p.defaultPotong]))
   )
 
-  const targetObj = data.tab.find((t) => t.jenis === 'Target')
+  const targetObj = dataset.tab.find((t) => t.jenis === 'Target')
   const targetDefault = targetObj ? targetObj.jumlah : 1000000
-  const tabunganAwal = sum(data.tab.filter((t) => t.jenis === 'Setoran').map((t) => t.jumlah))
+  const tabunganAwal = sum(dataset.tab.filter((t) => t.jenis === 'Setoran').map((t) => t.jumlah))
   const [target, setTarget] = useLokal('optimasi-target-v2', targetDefault)
 
   const tx = useMemo(
-    () => data.tx.filter((t) => bulan === 'all' || t.tgl.startsWith(bulan)),
-    [bulan]
+    () => dataset.tx.filter((t) => bulan === 'all' || t.tgl.startsWith(bulan)),
+    [dataset.tx, bulan]
   )
 
-  const jumlahBulan = bulan === 'all' ? 3 : 1
+  const jumlahBulan = useMemo(() => {
+    if (bulan !== 'all') return 1
+    const unikBulan = new Set(dataset.tx.map((t) => t.tgl.slice(0, 7)))
+    return Math.max(1, unikBulan.size)
+  }, [dataset.tx, bulan])
+
   const masuk = sum(tx.map((t) => t.masuk))
   const keluar = sum(tx.map((t) => t.keluar))
   const sisaAktual = masuk - keluar
@@ -77,13 +81,13 @@ export default function Optimasi() {
             Atur persentase pemangkasan pada tiap pos pengeluaran untuk melihat tambahan tabungan dan waktu pencapaian target
           </p>
         </div>
-        <PilihBulan value={bulan} onChange={setBulan} />
+        <PilihBulan value={bulan} onChange={setBulan} termasukDesember />
       </div>
 
       {/* 3 Kartu KPI Utama */}
       <div className="grid g3">
         <Angka
-          label={bulan === 'all' ? 'Potensi Penghematan (Sep–Nov)' : 'Potensi Penghematan Bulan Ini'}
+          label={bulan === 'all' ? 'Potensi Penghematan Total' : 'Potensi Penghematan Bulan Ini'}
           ikon="tabungan"
           nilai={`+${rp(totalHemat)}`}
           warna={WARNA.hijau}
@@ -111,7 +115,7 @@ export default function Optimasi() {
         />
       </div>
 
-      {/* Grid Utama: Panel Simulasi Slider & Hasil Proyeksi */}
+      {/* Grid Utama */}
       <div className="grid g2">
         <Kartu
           judul="Simulasi Pemangkasan Pengeluaran"
@@ -234,7 +238,7 @@ export default function Optimasi() {
         </Kartu>
       </div>
 
-      {/* Tabel Rincian Detail per Pos Pengeluaran */}
+      {/* Tabel Rincian */}
       <Kartu
         judul="Rincian Simulasi Penghematan per Kategori"
         sub="Detail selisih anggaran sebelum dan sesudah pemangkasan"
@@ -281,7 +285,7 @@ export default function Optimasi() {
           </table>
         </div>
         <Catatan>
-          Rumus simulasi: <b>Nominal Dihemat = Pengeluaran Aktual × Persentase Pangkas</b>, dan <b>Batas Baru = Pengeluaran Aktual − Nominal Dihemat</b>. Gunakan tombol preset di atas atau geser masing-masing slider untuk melihat dampaknya terhadap sisa kas dan estimasi waktu tercapainya target tabungan.
+          Rumus simulasi: <b>Nominal Dihemat = Pengeluaran Aktual × Persentase Pangkas</b>, dan <b>Batas Baru = Pengeluaran Aktual − Nominal Dihemat</b>.
         </Catatan>
       </Kartu>
     </>

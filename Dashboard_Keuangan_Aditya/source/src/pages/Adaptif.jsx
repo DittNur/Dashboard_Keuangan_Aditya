@@ -1,18 +1,9 @@
 import { useMemo, useState } from 'react'
-import data from '../data/data.json'
 import { buatHarian, rentang } from '../lib/models'
-import { rp, sum, tglPendek } from '../lib/format'
+import { rp, sum, tgl } from '../lib/format'
 import { useLokal } from '../lib/useLokal'
 import { Kartu, Angka, Lencana, Catatan } from '../components/Ui'
 import { LineChart, BarChart, Donat, WARNA } from '../components/Charts'
-
-const harian = buatHarian(data.tx)
-
-// Rata-rata historis per hari dari data Sep-Nov (91 hari)
-const TOTAL_HARI = harian.rows.length || 91
-const RATA_MASUK = Math.round(sum(harian.rows.map((r) => r.masuk)) / TOTAL_HARI)
-const RATA_KELUAR = Math.round(sum(harian.rows.map((r) => r.keluar)) / TOTAL_HARI)
-const SALDO_30_NOV = harian.rows[harian.rows.length - 1]?.saldo ?? 0
 
 const SKENARIO = [
   {
@@ -41,14 +32,21 @@ const SKENARIO = [
   },
 ]
 
-export default function Adaptif() {
+export default function Adaptif({ dataset }) {
   const [sim, setSim] = useLokal('adaptif-simulasi-v3', {
-    ubahMasuk: 0,     // persentase perubahan pemasukan harian (-30% s.d. +50%)
-    ubahKeluar: 0,    // persentase perubahan pengeluaran harian (-40% s.d. +50%)
-    bonus: 0,         // tambahan pemasukan sekali di Desember
-    danaDarurat: 0,   // pengeluaran mendadak sekali di Desember
+    ubahMasuk: 0,
+    ubahKeluar: 0,
+    bonus: 0,
+    danaDarurat: 0,
   })
   const [skenarioAktif, setSkenarioAktif] = useState('normal')
+
+  const harian = useMemo(() => buatHarian(dataset.tx), [dataset.tx])
+  const totalHari = harian.rows.length || 1
+  const rataMasuk = Math.round(sum(harian.rows.map((r) => r.masuk)) / totalHari)
+  const rataKeluar = Math.round(sum(harian.rows.map((r) => r.keluar)) / totalHari)
+  const saldoTerakhir = harian.rows[harian.rows.length - 1]?.saldo ?? 0
+  const tglAkhirData = harian.akhir || '2026-11-30'
 
   const terapkanSkenario = (sk) => {
     setSkenarioAktif(sk.id)
@@ -60,17 +58,16 @@ export default function Adaptif() {
     setSim((prev) => ({ ...prev, [kunci]: nilai }))
   }
 
-  // Perhitungan dinamis penuh berdasarkan posisi slider saat ini
   const hasil = useMemo(() => {
-    const masukHarianBaru = Math.max(0, Math.round(RATA_MASUK * (1 + sim.ubahMasuk / 100)))
-    const keluarHarianBaru = Math.max(0, Math.round(RATA_KELUAR * (1 + sim.ubahKeluar / 100)))
+    const masukHarianBaru = Math.max(0, Math.round(rataMasuk * (1 + sim.ubahMasuk / 100)))
+    const keluarHarianBaru = Math.max(0, Math.round(rataKeluar * (1 + sim.ubahKeluar / 100)))
     const selisihHarianBaru = masukHarianBaru - keluarHarianBaru
-    const selisihHarianNormal = RATA_MASUK - RATA_KELUAR
+    const selisihHarianNormal = rataMasuk - rataKeluar
 
-    const tglDes = rentang('2026-12-01', '2026-12-31')
-    const nDes = tglDes.length // 31 hari
+    // Mulai proyeksi tepat 1 hari setelah data transaksi terakhir hingga 31 Desember 2026
+    const tglProyeksi = rentang('2026-12-01', '2026-12-31').filter((d) => d > tglAkhirData)
+    const nProyeksi = tglProyeksi.length
 
-    // Bangun deret waktu gabungan: Aktual (Sep-Nov) + Proyeksi Normal + Proyeksi Adaptif (Desember)
     const seriGabungan = [
       ...harian.rows.map((r, idx) => ({
         tgl: r.tgl,
@@ -78,12 +75,12 @@ export default function Adaptif() {
         normal: idx === harian.rows.length - 1 ? r.saldo : null,
         adaptif: idx === harian.rows.length - 1 ? r.saldo : null,
       })),
-      ...tglDes.map((d, j) => {
+      ...tglProyeksi.map((d, j) => {
         const hariKe = j + 1
-        // Bonus & pengeluaran mendadak masuk bertahap/pada pertengahan bulan (hari ke-15) agar terlihat jelas di grafik
-        const efekSekali = hariKe >= 15 ? sim.bonus - sim.danaDarurat : 0
-        const saldoNormal = SALDO_30_NOV + selisihHarianNormal * hariKe
-        const saldoAdaptif = SALDO_30_NOV + selisihHarianBaru * hariKe + efekSekali
+        const titikTengah = Math.max(1, Math.ceil(nProyeksi / 2))
+        const efekSekali = hariKe >= titikTengah ? sim.bonus - sim.danaDarurat : 0
+        const saldoNormal = saldoTerakhir + selisihHarianNormal * hariKe
+        const saldoAdaptif = saldoTerakhir + selisihHarianBaru * hariKe + efekSekali
         return {
           tgl: d,
           aktual: null,
@@ -93,33 +90,37 @@ export default function Adaptif() {
       }),
     ]
 
-    const saldoAkhirNormal = SALDO_30_NOV + selisihHarianNormal * nDes
-    const saldoAkhirAdaptif = SALDO_30_NOV + selisihHarianBaru * nDes + (sim.bonus - sim.danaDarurat)
+    const saldoAkhirNormal = saldoTerakhir + selisihHarianNormal * nProyeksi
+    const saldoAkhirAdaptif = saldoTerakhir + selisihHarianBaru * nProyeksi + (sim.bonus - sim.danaDarurat)
     const selisihAkhir = saldoAkhirAdaptif - saldoAkhirNormal
 
-    const totalMasukDes = masukHarianBaru * nDes + sim.bonus
-    const totalKeluarDes = keluarHarianBaru * nDes + sim.danaDarurat
+    // Total Desember = aktual yang sudah tercatat di Desember + sisa proyeksi Desember
+    const desAktualRows = harian.rows.filter((r) => r.tgl.startsWith('2026-12'))
+    const masukDesAktual = sum(desAktualRows.map((r) => r.masuk))
+    const keluarDesAktual = sum(desAktualRows.map((r) => r.keluar))
+
+    const totalMasukDes = masukDesAktual + masukHarianBaru * nProyeksi + sim.bonus
+    const totalKeluarDes = keluarDesAktual + keluarHarianBaru * nProyeksi + sim.danaDarurat
     const rasioHemat = totalMasukDes > 0 ? ((totalMasukDes - totalKeluarDes) / totalMasukDes) * 100 : 0
 
-    // Breakdown mingguan Desember (Minggu 1 s.d. Minggu 5)
+    // Breakdown mingguan dari akhir data hingga 31 Desember
     const mingguan = [
-      { label: 'Minggu 1 (1–7 Des)', hari: 7, bonusSlot: 0 },
-      { label: 'Minggu 2 (8–14 Des)', hari: 7, bonusSlot: 0 },
-      { label: 'Minggu 3 (15–21 Des)', hari: 7, bonusSlot: sim.bonus - sim.danaDarurat },
-      { label: 'Minggu 4 (22–28 Des)', hari: 7, bonusSlot: 0 },
-      { label: 'Akhir Bln (29–31 Des)', hari: 3, bonusSlot: 0 },
+      { label: 'Minggu 1 (1–7 Des)', akhir: '2026-12-07' },
+      { label: 'Minggu 2 (8–14 Des)', akhir: '2026-12-14' },
+      { label: 'Minggu 3 (15–21 Des)', akhir: '2026-12-21' },
+      { label: 'Minggu 4 (22–28 Des)', akhir: '2026-12-28' },
+      { label: 'Akhir Bln (29–31 Des)', akhir: '2026-12-31' },
     ]
 
-    let kumulatifNormal = SALDO_30_NOV
-    let kumulatifAdaptif = SALDO_30_NOV
     const tabelMingguan = mingguan.map((mg) => {
-      kumulatifNormal += selisihHarianNormal * mg.hari
-      kumulatifAdaptif += selisihHarianBaru * mg.hari + mg.bonusSlot
+      const titik = [...seriGabungan].reverse().find((s) => s.tgl <= mg.akhir) || seriGabungan[seriGabungan.length - 1]
+      const sNormal = titik.normal ?? titik.aktual ?? saldoTerakhir
+      const sAdaptif = titik.adaptif ?? titik.aktual ?? saldoTerakhir
       return {
-        ...mg,
-        saldoNormal: kumulatifNormal,
-        saldoAdaptif: kumulatifAdaptif,
-        selisih: kumulatifAdaptif - kumulatifNormal,
+        label: mg.label,
+        saldoNormal: sNormal,
+        saldoAdaptif: sAdaptif,
+        selisih: sAdaptif - sNormal,
       }
     })
 
@@ -135,14 +136,15 @@ export default function Adaptif() {
       totalKeluarDes,
       rasioHemat,
       tabelMingguan,
+      nProyeksi,
     }
-  }, [sim])
+  }, [harian, rataMasuk, rataKeluar, saldoTerakhir, tglAkhirData, sim])
 
   const akhirAktualIdx = harian.rows.length - 1
   const statusKondisi =
     hasil.saldoAkhirAdaptif >= hasil.saldoAkhirNormal + 100000
       ? { teks: 'Sangat Sehat (Surplus Meningkat)', jenis: 'hijau' }
-      : hasil.saldoAkhirAdaptif >= SALDO_30_NOV
+      : hasil.saldoAkhirAdaptif >= saldoTerakhir
       ? { teks: 'Stabil & Terkendali', jenis: 'kuning' }
       : { teks: 'Waspada (Saldo Menurun)', jenis: 'merah' }
 
@@ -152,23 +154,23 @@ export default function Adaptif() {
         <div>
           <h2>Simulasi Adaptif: Proyeksi Saldo Desember 2026</h2>
           <p className="sub">
-            Geser parameter pemasukan, pengeluaran, dan kejadian tak terduga untuk melihat pergerakan saldo dan grafik secara langsung
+            Berbasis data hingga <b>{tgl(tglAkhirData)}</b> · Geser parameter di bawah untuk melihat pergerakan saldo dan grafik secara langsung
           </p>
         </div>
         <Lencana jenis={statusKondisi.jenis}>{statusKondisi.teks}</Lencana>
       </div>
 
-      {/* 3 Kartu KPI Utama yang langsung bergerak saat slider digeser */}
+      {/* 3 Kartu KPI Utama */}
       <div className="grid g3">
         <Angka
           label="Proyeksi Saldo Akhir (31 Des)"
           ikon="adaptif"
           nilai={rp(hasil.saldoAkhirAdaptif)}
-          warna={hasil.saldoAkhirAdaptif >= SALDO_30_NOV ? WARNA.hijau : WARNA.oranye}
+          warna={hasil.saldoAkhirAdaptif >= saldoTerakhir ? WARNA.hijau : WARNA.oranye}
           catatan={`${hasil.selisihAkhir >= 0 ? '+' : ''}${rp(hasil.selisihAkhir)} dibanding kondisi normal (${rp(hasil.saldoAkhirNormal)})`}
         />
         <Angka
-          label="Arus Kas Bersih / Hari (Desember)"
+          label="Arus Kas Bersih / Hari (Sisa Des)"
           ikon="saldo"
           nilai={`${hasil.selisihHarianBaru >= 0 ? '+' : ''}${rp(hasil.selisihHarianBaru)}`}
           warna={hasil.selisihHarianBaru >= 0 ? WARNA.biru : WARNA.oranye}
@@ -183,10 +185,10 @@ export default function Adaptif() {
         />
       </div>
 
-      {/* Panel Kontrol Interaktif (Slider & Preset) */}
+      {/* Panel Kontrol Interaktif */}
       <Kartu
         judul="Panel Kontrol Simulasi Langsung"
-        sub="Pilih skenario cepat atau geser tiap tuas untuk menyesuaikan kondisi keuanganmu di bulan Desember"
+        sub="Pilih skenario cepat atau geser tiap tuas untuk menyesuaikan kondisi keuanganmu di sisa bulan Desember"
         aksi={
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
             {SKENARIO.map((sk) => {
@@ -216,7 +218,6 @@ export default function Adaptif() {
         }
       >
         <div className="grid g2" style={{ marginTop: 6 }}>
-          {/* Slider 1: Perubahan Pemasukan Harian */}
           <div
             style={{
               padding: '14px 16px',
@@ -242,14 +243,13 @@ export default function Adaptif() {
               style={{ width: '100%', accentColor: WARNA.hijau, cursor: 'pointer', margin: '8px 0' }}
             />
             <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12.5 }}>
-              <span className="redup">Rata-rata awal: {rp(RATA_MASUK)}/hari</span>
+              <span className="redup">Rata-rata awal: {rp(rataMasuk)}/hari</span>
               <span>
                 Menjadi: <b className="pos">{rp(hasil.masukHarianBaru)}/hari</b>
               </span>
             </div>
           </div>
 
-          {/* Slider 2: Perubahan Pengeluaran Harian */}
           <div
             style={{
               padding: '14px 16px',
@@ -275,14 +275,13 @@ export default function Adaptif() {
               style={{ width: '100%', accentColor: WARNA.oranye, cursor: 'pointer', margin: '8px 0' }}
             />
             <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12.5 }}>
-              <span className="redup">Rata-rata awal: {rp(RATA_KELUAR)}/hari</span>
+              <span className="redup">Rata-rata awal: {rp(rataKeluar)}/hari</span>
               <span>
                 Menjadi: <b>{rp(hasil.keluarHarianBaru)}/hari</b>
               </span>
             </div>
           </div>
 
-          {/* Slider 3: Tambahan Pemasukan / Bonus */}
           <div
             style={{
               padding: '14px 16px',
@@ -313,7 +312,6 @@ export default function Adaptif() {
             </div>
           </div>
 
-          {/* Slider 4: Pengeluaran Tak Terduga */}
           <div
             style={{
               padding: '14px 16px',
@@ -346,7 +344,7 @@ export default function Adaptif() {
         </div>
       </Kartu>
 
-      {/* Grafik Garis Utama yang Langsung Bergerak Saat Slider Digeser */}
+      {/* Grafik Garis Utama */}
       <Kartu
         judul="Grafik Pergerakan Saldo Aktual & Proyeksi Simulasi"
         sub="Garis hijau akan naik atau turun secara langsung mengikuti pengaturan simulasi di atas"
@@ -358,7 +356,7 @@ export default function Adaptif() {
           label="Grafik Proyeksi Saldo Adaptif"
           seri={[
             {
-              nama: 'Saldo Aktual (Sep–Nov)',
+              nama: 'Saldo Aktual Tercatat',
               warna: WARNA.biru,
               nilai: hasil.seriGabungan.map((s) => s.aktual),
               tebal: 2.5,
@@ -379,11 +377,11 @@ export default function Adaptif() {
           ]}
         />
         <Catatan>
-          Titik awal proyeksi dimulai dari saldo akhir 30 November (<b>{rp(SALDO_30_NOV)}</b>). Garis abu-abu putus-putus menunjukkan jalur jika kebiasaan tidak berubah, sedangkan garis hijau menunjukkan hasil penyesuaianmu hingga 31 Desember 2026.
+          Titik awal proyeksi dimulai dari saldo akhir tercatat per <b>{tgl(tglAkhirData)}</b> (<b>{rp(saldoTerakhir)}</b>), lalu memproyeksikan sisa <b>{hasil.nProyeksi} hari</b> menuju 31 Desember 2026.
         </Catatan>
       </Kartu>
 
-      {/* Grid 2 Diagram Tambahan yang Ikut Berubah Dinamis */}
+      {/* Grid 2 Diagram Tambahan */}
       <div className="grid g2">
         <Kartu
           judul="Perbandingan Arus Kas Bulan Desember"
@@ -395,7 +393,11 @@ export default function Adaptif() {
               {
                 nama: 'Kondisi Normal',
                 warna: WARNA.abu,
-                nilai: [RATA_MASUK * 31, RATA_KELUAR * 31, Math.max(0, hasil.saldoAkhirNormal)],
+                nilai: [
+                  hasil.totalMasukDes - (hasil.masukHarianBaru - rataMasuk) * hasil.nProyeksi - sim.bonus,
+                  hasil.totalKeluarDes - (hasil.keluarHarianBaru - rataKeluar) * hasil.nProyeksi - sim.danaDarurat,
+                  Math.max(0, hasil.saldoAkhirNormal),
+                ],
               },
               {
                 nama: 'Hasil Simulasi',
@@ -431,7 +433,7 @@ export default function Adaptif() {
         </Kartu>
       </div>
 
-      {/* Tabel Rincian Perkembangan Saldo per Minggu di Bulan Desember */}
+      {/* Tabel Rincian Mingguan */}
       <Kartu
         judul="Rincian Perkembangan Saldo per Minggu (Desember 2026)"
         sub="Tabel proyeksi bertahap setiap minggu yang ikut terhitung ulang secara otomatis"

@@ -4,6 +4,8 @@ import Prediksi from './pages/Prediksi'
 import Adaptif from './pages/Adaptif'
 import Optimasi from './pages/Optimasi'
 import Icon from './components/Icon'
+import ImportModal from './components/ImportModal'
+import { useKeuanganData } from './lib/useKeuanganData'
 
 const HALAMAN = [
   { id: 'dashboard', nama: 'Dashboard', ikon: 'dashboard', komponen: Dashboard },
@@ -16,6 +18,9 @@ const gelapSistem = () => window.matchMedia && matchMedia('(prefers-color-scheme
 
 export default function App() {
   const [aktif, setAktif] = useState(dariHash)
+  const [modalImport, setModalImport] = useState(false)
+  const { dataset, simpanDataset, resetDataset } = useKeuanganData()
+
   const [tema, setTema] = useState(() => { try { return localStorage.getItem('tema') || '' } catch { return '' } })
   useEffect(() => { const f = () => setAktif(dariHash()); addEventListener('hashchange', f); return () => removeEventListener('hashchange', f) }, [])
   useEffect(() => {
@@ -36,11 +41,48 @@ export default function App() {
             </a>
           ))}
         </nav>
-        <button className="tema" onClick={() => setTema(gelap ? 'terang' : 'gelap')} aria-label="Ganti tema">
-          <Icon nama={gelap ? 'matahari' : 'bulan'} ukuran={19} /><span>{gelap ? 'Tema terang' : 'Tema gelap'}</span>
-        </button>
+
+        <div style={{ marginTop: 'auto', display: 'grid', gap: 8 }}>
+          <button
+            type="button"
+            className="tema"
+            onClick={() => setModalImport(true)}
+            aria-label="Import data Excel atau CSV"
+            style={{
+              marginTop: 0,
+              background: 'color-mix(in srgb, var(--biru) 12%, transparent)',
+              color: 'var(--biru)',
+              borderColor: 'color-mix(in srgb, var(--biru) 30%, transparent)',
+              fontWeight: 600,
+            }}
+          >
+            <Icon nama="masuk" ukuran={19} />
+            <span>Import Data</span>
+          </button>
+
+          <button
+            type="button"
+            className="tema"
+            style={{ marginTop: 0 }}
+            onClick={() => setTema(gelap ? 'terang' : 'gelap')}
+            aria-label="Ganti tema"
+          >
+            <Icon nama={gelap ? 'matahari' : 'bulan'} ukuran={19} /><span>{gelap ? 'Tema terang' : 'Tema gelap'}</span>
+          </button>
+        </div>
       </aside>
-      <main key={aktif}><Halaman /></main>
+
+      <main key={`${aktif}-${dataset.sumber}-${dataset.tx.length}`}>
+        <Halaman dataset={dataset} bukaImport={() => setModalImport(true)} />
+      </main>
+
+      <ImportModal
+        terbuka={modalImport}
+        onTutup={() => setModalImport(false)}
+        dataset={dataset}
+        onSimpan={simpanDataset}
+        onReset={resetDataset}
+      />
     </div>
   )
 }

@@ -1,12 +1,10 @@
 import { useMemo, useState } from 'react'
-import data from '../data/data.json'
 import { buatHarian, modelPengeluaran, ukuran } from '../lib/models'
 import { rp, tgl, sum } from '../lib/format'
 import { useLokal } from '../lib/useLokal'
 import { Kartu, Angka, PilihBulan, Lencana, Catatan } from '../components/Ui'
 import { LineChart, WARNA } from '../components/Charts'
 
-const harian = buatHarian(data.tx)
 const AMBANG_DEKAT = 10000, AMBANG_SEDANG = 25000
 
 const Gap = ({ aktual, pred }) => {
@@ -16,20 +14,21 @@ const Gap = ({ aktual, pred }) => {
   return <td className="n"><span className="gap">{g > 0 ? '+' : g < 0 ? '-' : ''}{rp(a)}</span> <Lencana jenis={jenis}>{jenis === 'hijau' ? 'dekat' : jenis === 'kuning' ? 'sedang' : 'jauh'}</Lencana></td>
 }
 
-export default function Prediksi() {
+export default function Prediksi({ dataset }) {
   const [alpha, setAlpha] = useLokal('alpha', 0.2)
   const [bulan, setBulan] = useState('2026-11')
   const [aktualDes, setAktualDes] = useLokal('aktual-desember', {})
-  const m = useMemo(() => modelPengeluaran(harian, alpha), [alpha])
+
+  const harian = useMemo(() => buatHarian(dataset.tx), [dataset.tx])
+  const m = useMemo(() => modelPengeluaran(harian, alpha), [harian, alpha])
 
   const x = [...m.baris.map((b) => b.tgl), ...m.desember.map((d) => d.tgl)]
-  const kosongDes = m.desember.map(() => null)
   const aktualSeri = [...m.baris.map((b) => b.aktual), ...m.desember.map((d) => aktualDes[d.tgl] ?? null)]
   const N = m.baris.length
   const esSeri = [...m.baris.map((b) => b.es), ...m.desember.map((d) => d.es)]
   const regSeri = [...m.baris.map((b) => b.reg), ...m.desember.map((d) => d.reg)]
 
-  const nov = m.baris.filter((b) => b.tgl >= '2026-11-01')
+  const nov = m.baris.filter((b) => b.tgl >= '2026-11-01' && b.tgl <= '2026-11-30')
   const ukES = ukuran(nov.map((b) => ({ aktual: b.aktual, pred: b.es })))
   const ukReg = ukuran(nov.map((b) => ({ aktual: b.aktual, pred: b.reg })))
   const dekat = (k) => nov.filter((b) => Math.abs(b.aktual - b[k]) <= AMBANG_DEKAT).length
@@ -44,13 +43,13 @@ export default function Prediksi() {
   return (
     <>
       <div className="bar-atas">
-        <div><h2>Model Prediksi Pengeluaran Desember 2026</h2><p className="sub">Exponential Smoothing dan Regresi Linear, dilatih dari data September–November</p></div>
+        <div><h2>Model Prediksi Pengeluaran Desember 2026</h2><p className="sub">Exponential Smoothing dan Regresi Linear, dilatih dari data {dataset.sumber}</p></div>
       </div>
 
       <div className="grid g3">
         <Angka label="Prediksi Desember · Exponential Smoothing" ikon="prediksi" nilai={rp(m.totalES)} warna={WARNA.oranye} catatan={`${rp(m.levelAkhir)} per hari × 31 hari`} />
         <Angka label="Prediksi Desember · Regresi Linear" ikon="prediksi" nilai={rp(m.totalReg)} warna={WARNA.biru} catatan={`Tren ${m.full.b < 0 ? 'turun' : 'naik'} ${rp(Math.abs(m.full.b))} per hari`} />
-        <Angka label="Selisih Kedua Metode" ikon="info" nilai={rp(Math.abs(m.totalES - m.totalReg))} catatan="Prediksi Exponential Smoothing lebih tinggi" kecil />
+        <Angka label="Selisih Kedua Metode" ikon="info" nilai={rp(Math.abs(m.totalES - m.totalReg))} catatan="Selisih total proyeksi 31 hari Desember" kecil />
       </div>
 
       <Kartu judul="Metode Exponential Smoothing"
@@ -59,7 +58,7 @@ export default function Prediksi() {
           { nama: 'Pengeluaran harian (asli)', warna: WARNA.oranye, nilai: aktualSeri, tebal: 1.8 },
           { nama: 'Prediksi Exponential Smoothing', warna: WARNA.navy, nilai: esSeri, tebal: 2.4 },
         ]} />
-        <Catatan>Garis biru tua pada September–November adalah prediksi satu hari ke depan yang dibuat hanya dari data sebelum hari itu, jadi bisa dibandingkan jujur dengan pengeluaran asli. Semakin besar α, semakin berat bobot data terbaru. Desember berisi garis datar dari level terakhir.</Catatan>
+        <Catatan>Semakin besar α, semakin berat bobot data terbaru dalam menyesuaikan level pengeluaran harian.</Catatan>
       </Kartu>
 
       <Kartu judul="Metode Regresi Linear">
@@ -67,7 +66,7 @@ export default function Prediksi() {
           { nama: 'Pengeluaran harian (asli)', warna: WARNA.biru, nilai: aktualSeri, tebal: 1.8 },
           { nama: 'Prediksi Regresi Linear', warna: WARNA.navy, nilai: regSeri, tebal: 2.4 },
         ]} />
-        <Catatan>Sebelum 30 November, garis dihitung ulang tiap hari dari data sebelumnya. Untuk Desember dipakai garis lurus dari seluruh data September–November, dipotong di Rp0 karena pengeluaran tidak bisa negatif.</Catatan>
+        <Catatan>Garis tren dihitung dari seluruh histori transaksi dan diproyeksikan lurus untuk bulan Desember.</Catatan>
       </Kartu>
 
       <Kartu judul="Seberapa Jauh Prediksi dari Data Asli (1–30 November)">
@@ -80,7 +79,7 @@ export default function Prediksi() {
             </tbody>
           </table>
         </div>
-        <Catatan>Selisih yang lebih kecil berarti prediksi lebih dekat dengan pengeluaran asli. Pada data November, <b>{lebihBaik}</b> lebih dekat. Karena pengeluaran harianmu sering nol di hari tertentu, selisih per hari wajar besar.</Catatan>
+        <Catatan>Selisih yang lebih kecil berarti prediksi lebih dekat dengan pengeluaran asli. Pada data November, <b>{lebihBaik}</b> lebih dekat.</Catatan>
       </Kartu>
 
       <Kartu judul="Perbandingan per Hari: Prediksi vs Pengeluaran Asli"
@@ -114,7 +113,6 @@ export default function Prediksi() {
             )}
           </table>
         </div>
-        <Catatan>Selisih = asli − prediksi. Plus berarti pengeluaran lebih besar dari prediksi. Label: dekat (≤ {rp(AMBANG_DEKAT)}), sedang (≤ {rp(AMBANG_SEDANG)}), jauh (di atas itu). Data September dan 15–30 November adalah simulasi.</Catatan>
       </Kartu>
     </>
   )

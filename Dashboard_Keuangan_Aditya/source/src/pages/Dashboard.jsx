@@ -1,12 +1,10 @@
 import { useMemo, useState } from 'react'
-import data from '../data/data.json'
 import { buatHarian } from '../lib/models'
 import { rp, tgl, sum } from '../lib/format'
 import { Kartu, Angka, PilihBulan, Lencana } from '../components/Ui'
 import { LineChart, Pie, Cincin, WARNA } from '../components/Charts'
 import Icon from '../components/Icon'
 
-const harian = buatHarian(data.tx)
 const kumulatif = (a) => { let s = 0; return a.map((v) => (s += v)) }
 
 function Rincian({ baris, total, warna }) {
@@ -19,10 +17,12 @@ function Rincian({ baris, total, warna }) {
   ))
 }
 
-export default function Dashboard() {
+export default function Dashboard({ dataset, bukaImport }) {
   const [bulan, setBulan] = useState('all')
   const [cari, setCari] = useState('')
-  const tx = useMemo(() => data.tx.filter((t) => bulan === 'all' || t.tgl.startsWith(bulan)), [bulan])
+
+  const harian = useMemo(() => buatHarian(dataset.tx), [dataset.tx])
+  const tx = useMemo(() => dataset.tx.filter((t) => bulan === 'all' || t.tgl.startsWith(bulan)), [dataset.tx, bulan])
   const masuk = sum(tx.map((t) => t.masuk)), keluar = sum(tx.map((t) => t.keluar))
   const akun = (a) => sum(tx.filter((t) => t.akun === a).map((t) => t.masuk - t.keluar))
 
@@ -32,18 +32,30 @@ export default function Dashboard() {
     tx.forEach((t) => { const v = f(t); if (v > 0) o[t.kat] = (o[t.kat] || 0) + v })
     return Object.entries(o).sort((a, b) => b[1] - a[1])
   }
-  const setor = data.tab.filter((t) => t.jenis === 'Setoran')
-  const target = data.tab.find((t) => t.jenis === 'Target')
+  const setor = dataset.tab.filter((t) => t.jenis === 'Setoran')
+  const target = dataset.tab.find((t) => t.jenis === 'Target') || { jumlah: 1000000 }
   const tabungan = sum(setor.map((t) => t.jumlah))
-  const persen = Math.min(100, (tabungan / target.jumlah) * 100)
+  const persen = Math.min(100, (tabungan / Math.max(1, target.jumlah)) * 100)
   const q = cari.toLowerCase()
   const daftar = tx.filter((t) => !q || (t.ket + t.kat + t.akun).toLowerCase().includes(q)).slice().reverse()
+
+  const rentangTeks = dataset.tx.length > 0
+    ? `${tgl(dataset.tx[0].tgl)} – ${tgl(dataset.tx[dataset.tx.length - 1].tgl)}`
+    : 'Belum ada transaksi'
 
   return (
     <>
       <div className="bar-atas">
-        <div><h2>Ringkasan Keuangan</h2><p className="sub">1 September – 30 November 2026</p></div>
-        <PilihBulan value={bulan} onChange={setBulan} />
+        <div>
+          <h2>Ringkasan Keuangan</h2>
+          <p className="sub">{rentangTeks} · Sumber: <b>{dataset.sumber}</b></p>
+        </div>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+          <button type="button" className="tombol" onClick={bukaImport}>
+            + Import Data
+          </button>
+          <PilihBulan value={bulan} onChange={setBulan} termasukDesember />
+        </div>
       </div>
 
       <div className="grid g3">
@@ -65,7 +77,7 @@ export default function Dashboard() {
             <dl>
               <div><dt>Tabungan saat ini</dt><dd>{rp(tabungan)}</dd></div>
               <div><dt>Target 31 Des 2026</dt><dd>{rp(target.jumlah)}</dd></div>
-              <div><dt>Kurang</dt><dd className="ungu">{rp(target.jumlah - tabungan)}</dd></div>
+              <div><dt>Kurang</dt><dd className="ungu">{rp(Math.max(0, target.jumlah - tabungan))}</dd></div>
             </dl>
           </div>
         </Kartu>
