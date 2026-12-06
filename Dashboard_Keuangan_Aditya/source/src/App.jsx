@@ -1,17 +1,20 @@
 import { useEffect, useState } from 'react'
 import Dashboard from './pages/Dashboard'
 import Prediksi from './pages/Prediksi'
-import Adaptif from './pages/Adaptif'
 import Optimasi from './pages/Optimasi'
+import Adaptif from './pages/Adaptif'
+import Keputusan from './pages/Keputusan'
 import Icon from './components/Icon'
 import ImportModal from './components/ImportModal'
+import TambahTransaksiModal from './components/TambahTransaksiModal'
 import { useKeuanganData } from './lib/useKeuanganData'
 
 const HALAMAN = [
   { id: 'dashboard', nama: 'Dashboard', ikon: 'dashboard', komponen: Dashboard },
   { id: 'prediksi', nama: 'Prediksi', ikon: 'prediksi', komponen: Prediksi },
-  { id: 'adaptif', nama: 'Adaptif', ikon: 'adaptif', komponen: Adaptif },
   { id: 'optimasi', nama: 'Optimasi', ikon: 'optimasi', komponen: Optimasi },
+  { id: 'adaptif', nama: 'Adaptif', ikon: 'adaptif', komponen: Adaptif },
+  { id: 'keputusan', nama: 'Keputusan', ikon: 'tabungan', komponen: Keputusan },
 ]
 const dariHash = () => (HALAMAN.find((h) => h.id === location.hash.slice(1)) || HALAMAN[0]).id
 const gelapSistem = () => window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches
@@ -19,7 +22,8 @@ const gelapSistem = () => window.matchMedia && matchMedia('(prefers-color-scheme
 export default function App() {
   const [aktif, setAktif] = useState(dariHash)
   const [modalImport, setModalImport] = useState(false)
-  const { dataset, simpanDataset, resetDataset } = useKeuanganData()
+  const [modalTambah, setModalTambah] = useState(false)
+  const { dataset, simpanDataset, tambahTransaksi, hapusTransaksiManual, resetDataset } = useKeuanganData()
 
   const [tema, setTema] = useState(() => { try { return localStorage.getItem('tema') || '' } catch { return '' } })
   useEffect(() => { const f = () => setAktif(dariHash()); addEventListener('hashchange', f); return () => removeEventListener('hashchange', f) }, [])
@@ -46,8 +50,25 @@ export default function App() {
           <button
             type="button"
             className="tema"
+            onClick={() => setModalTambah(true)}
+            aria-label="Tambah transaksi harian"
+            style={{
+              marginTop: 0,
+              background: 'var(--biru)',
+              color: '#fff',
+              borderColor: 'var(--biru)',
+              fontWeight: 600,
+            }}
+          >
+            <span style={{ fontSize: 18, lineHeight: 1 }}>+</span>
+            <span>Tambah Data</span>
+          </button>
+
+          <button
+            type="button"
+            className="tema"
             onClick={() => setModalImport(true)}
-            aria-label="Import data Excel atau CSV"
+            aria-label="Import atau Export Excel"
             style={{
               marginTop: 0,
               background: 'color-mix(in srgb, var(--biru) 12%, transparent)',
@@ -57,7 +78,7 @@ export default function App() {
             }}
           >
             <Icon nama="masuk" ukuran={19} />
-            <span>Import Data</span>
+            <span>Import / Export</span>
           </button>
 
           <button
@@ -72,9 +93,20 @@ export default function App() {
         </div>
       </aside>
 
-      <main key={`${aktif}-${dataset.sumber}-${dataset.tx.length}`}>
-        <Halaman dataset={dataset} bukaImport={() => setModalImport(true)} />
+      <main key={`${aktif}-${dataset.sumber}-${dataset.tx.length}-${dataset.tab.length}`}>
+        <Halaman
+          dataset={dataset}
+          bukaImport={() => setModalImport(true)}
+          bukaTambah={() => setModalTambah(true)}
+          onHapusManual={hapusTransaksiManual}
+        />
       </main>
+
+      <TambahTransaksiModal
+        terbuka={modalTambah}
+        onTutup={() => setModalTambah(false)}
+        onTambah={tambahTransaksi}
+      />
 
       <ImportModal
         terbuka={modalImport}

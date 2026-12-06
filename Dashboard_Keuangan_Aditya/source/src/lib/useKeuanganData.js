@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import * as XLSX from 'xlsx'
 import defaultData from '../data/data.json'
 
-const STORAGE_KEY = 'keuangan-aditya-dataset-v2'
+const STORAGE_KEY = 'keuangan-aditya-dataset-v3'
 const EVENT_NAME = 'keuangan-dataset-updated'
 
 const KAT_MAP = {
@@ -32,18 +32,15 @@ function parseTanggalExcel(val) {
     }
   }
   const s = String(val).trim()
-  // YYYY-MM-DD or YYYY/MM/DD
   const iso = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/)
   if (iso) {
     return `${iso[1]}-${iso[2].padStart(2, '0')}-${iso[3].padStart(2, '0')}`
   }
-  // MM/DD/YYYY (format di PDF/Excel baru) vs DD/MM/YYYY
   const slash = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})/)
   if (slash) {
     const p1 = Number(slash[1])
     const p2 = Number(slash[2])
     const y = slash[3]
-    // Jika angka pertama <= 12 dan angka kedua > 12, pasti MM/DD/YYYY; default format Excel baru adalah MM/DD/YYYY
     if (p1 <= 12 && p2 <= 31) {
       return `${y}-${String(p1).padStart(2, '0')}-${String(p2).padStart(2, '0')}`
     }
@@ -60,10 +57,6 @@ function bacaAngka(val) {
   return Number.isFinite(n) ? Math.round(n) : 0
 }
 
-/**
- * Mencari baris header secara dinamis di dalam AoA (Array of Arrays)
- * Karena Excel baru memiliki judul banner di baris 1–2 dan header tabel di baris 4
- */
 function ekstrakBarisTabel(aoa) {
   let headerIdx = -1
   let headers = []
@@ -129,7 +122,6 @@ function prosesDaftarObjek(rows, defaultAkun = 'Cash') {
     let masuk = bacaAngka(getCol(['masuk', 'debit', 'pemasukan']))
     let keluar = bacaAngka(getCol(['keluar', 'credit', 'pengeluaran']))
 
-    // Pisahkan otomatis baris kategori "Tabungan" atau tipe "Target" ke array `tab` (Target & Setoran Tabungan)
     const isTabungan =
       kat.toLowerCase() === 'tabungan' ||
       tipeRaw === 'target' ||
@@ -176,14 +168,6 @@ function prosesDaftarObjek(rows, defaultAkun = 'Cash') {
   return { tx, tab }
 }
 
-/**
- * Universal Importer:
- * 1) Format Excel Baru (DATA_KEUANGAN_AdityaNurrohmat_Sep_Des_2026.xlsx):
- *    - Prioritaskan sheet 'All_Transaksi' jika ada, atau gabungkan sheet bulanan ('September 2026', dll.)
- *    - Otomatis memisahkan kategori 'Tabungan' & tipe 'Target' ke cincin Target Tabungan
- * 2) Format Excel Lama ('Checking - BofA', 'HYSA', 'Tabungan')
- * 3) Format CSV / Excel 1 Sheet standar & JSON
- */
 export async function parseFileKeuangan(file) {
   const nama = file.name.toLowerCase()
 
@@ -207,14 +191,12 @@ export async function parseFileKeuangan(file) {
   let semuaTab = []
 
   if (wb.SheetNames.includes('All_Transaksi')) {
-    // Format Master Excel Baru
     const aoa = XLSX.utils.sheet_to_json(wb.Sheets['All_Transaksi'], { header: 1, defval: null })
     const rows = ekstrakBarisTabel(aoa)
     const res = prosesDaftarObjek(rows)
     semuaTx = res.tx
     semuaTab = res.tab
   } else {
-    // Cek apakah berisi sheet bulanan (September 2026, Oktober 2026, dll.) atau sheet lama (Checking - BofA, HYSA)
     const sheetAbaikan = ['ringkasan sep-des', 'ringkasan', 'summary', 'dashboard', 'chase apv', 'amex bce', 'amex gold', 'chase cff', 'chase csp']
     const kandidatSheet = wb.SheetNames.filter((s) => !sheetAbaikan.includes(s.trim().toLowerCase()))
 
@@ -254,7 +236,6 @@ export async function parseFileKeuangan(file) {
 
   semuaTx.sort((a, b) => a.tgl.localeCompare(b.tgl))
 
-  // Jika di file tidak ada baris Tabungan/Target, pertahankan bawaan agar cincin target tetap akurat
   const tabFinal = semuaTab.length > 0 ? semuaTab : defaultData.tab
   if (!tabFinal.some((t) => t.jenis === 'Target')) {
     const targetBawaan = defaultData.tab.find((t) => t.jenis === 'Target')
@@ -264,11 +245,6 @@ export async function parseFileKeuangan(file) {
   return { tx: semuaTx, tab: tabFinal, sumber: file.name }
 }
 
-/**
- * Ekspor dataset aktif kembali ke format Excel baru:
- * Sheet per bulan (September 2026 – Desember 2026) + Master 'All_Transaksi'
- * dengan kolom: Tanggal | Kategori | Tipe Transaksi | Metode Bayar | Keterangan | Nominal | Catatan
- */
 export function exportKeExcel(dataset) {
   const wb = XLSX.utils.book_new()
 
@@ -281,7 +257,7 @@ export function exportKeExcel(dataset) {
       metode: t.akun || 'Cash',
       ket: t.ket,
       nominal: t.masuk > 0 ? t.masuk : t.keluar,
-      catatan: t.simulasi ? 'Simulasi' : '',
+      catatan: t.manual ? 'Input Langsung' : t.simulasi ? 'Simulasi' : '',
     })
   }
   for (const tb of dataset.tab || []) {
@@ -318,7 +294,6 @@ export function exportKeExcel(dataset) {
     return `${namaBulanId[m] || m} ${y}`
   }
 
-  // Kelompokkan per bulan
   const perBulan = new Map()
   for (const item of gabungan) {
     const key = labelBulan(item.tgl)
@@ -337,7 +312,6 @@ export function exportKeExcel(dataset) {
     XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(aoa), namaSheet.slice(0, 31))
   }
 
-  // Sheet Master All_Transaksi
   const masterAoa = [
     ['DATA REKAP KEUANGAN GABUNGAN'],
     ['Master Tabel Lengkap | Kompatibel dengan Dashboard Keuangan Aditya & Power BI'],
@@ -384,6 +358,15 @@ function muatAwal() {
   }
 }
 
+function simpanKeStorage(next) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(next))
+  } catch {
+    // abaikan
+  }
+  window.dispatchEvent(new Event(EVENT_NAME))
+}
+
 export function useKeuanganData() {
   const [dataset, setDataset] = useState(muatAwal)
 
@@ -409,12 +392,68 @@ export function useKeuanganData() {
         sumber: mode === 'append' ? `${prev.sumber} + ${baru.sumber}` : baru.sumber,
         kustom: true,
       }
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(next))
-      } catch {
-        // abaikan
+      simpanKeStorage(next)
+      return next
+    })
+  }, [])
+
+  // Tambah 1 transaksi harian langsung dari form UI (tanpa Excel)
+  const tambahTransaksi = useCallback((entry) => {
+    setDataset((prev) => {
+      const nominal = Math.max(0, Math.round(Number(entry.nominal) || 0))
+      if (nominal <= 0) return prev
+
+      // Jika kategori Tabungan, masukkan ke pos Setoran Tabungan
+      if (entry.kat === 'Tabungan') {
+        const nextTab = [
+          ...prev.tab,
+          {
+            tgl: entry.tgl,
+            ket: entry.ket.trim() || 'Setoran Tabungan',
+            jenis: 'Setoran',
+            jumlah: nominal,
+          },
+        ]
+        const next = {
+          ...prev,
+          tab: nextTab,
+          sumber: prev.sumber.includes('Input Langsung') ? prev.sumber : `${prev.sumber} + Input Langsung`,
+          kustom: true,
+        }
+        simpanKeStorage(next)
+        return next
       }
-      window.dispatchEvent(new Event(EVENT_NAME))
+
+      const baru = {
+        id: `manual-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        akun: entry.akun || 'Cash',
+        tgl: entry.tgl,
+        ket: entry.ket.trim() || '-',
+        kat: normalisasiKategori(entry.kat),
+        masuk: entry.tipe === 'Masuk' ? nominal : 0,
+        keluar: entry.tipe === 'Keluar' ? nominal : 0,
+        simulasi: false,
+        manual: true,
+      }
+
+      const nextTx = [...prev.tx, baru].sort((a, b) => a.tgl.localeCompare(b.tgl))
+      const next = {
+        ...prev,
+        tx: nextTx,
+        sumber: prev.sumber.includes('Input Langsung') ? prev.sumber : `${prev.sumber} + Input Langsung`,
+        kustom: true,
+      }
+      simpanKeStorage(next)
+      return next
+    })
+  }, [])
+
+  // Hapus transaksi manual yang diinput langsung jika salah ketik
+  const hapusTransaksiManual = useCallback((id) => {
+    setDataset((prev) => {
+      const nextTx = prev.tx.filter((t) => t.id !== id)
+      const next = { ...prev, tx: nextTx }
+      simpanKeStorage(next)
       return next
     })
   }, [])
@@ -435,5 +474,5 @@ export function useKeuanganData() {
     window.dispatchEvent(new Event(EVENT_NAME))
   }, [])
 
-  return { dataset, simpanDataset, resetDataset }
+  return { dataset, simpanDataset, tambahTransaksi, hapusTransaksiManual, resetDataset }
 }

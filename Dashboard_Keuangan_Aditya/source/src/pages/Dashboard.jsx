@@ -17,7 +17,7 @@ function Rincian({ baris, total, warna }) {
   ))
 }
 
-export default function Dashboard({ dataset, bukaImport }) {
+export default function Dashboard({ dataset, bukaImport, bukaTambah, onHapusManual }) {
   const [bulan, setBulan] = useState('all')
   const [cari, setCari] = useState('')
 
@@ -51,8 +51,21 @@ export default function Dashboard({ dataset, bukaImport }) {
           <p className="sub">{rentangTeks} · Sumber: <b>{dataset.sumber}</b></p>
         </div>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+          <button
+            type="button"
+            className="tombol"
+            onClick={bukaTambah}
+            style={{
+              background: 'var(--biru)',
+              color: '#fff',
+              borderColor: 'var(--biru)',
+              fontWeight: 600,
+            }}
+          >
+            + Tambah Transaksi
+          </button>
           <button type="button" className="tombol" onClick={bukaImport}>
-            + Import Data
+            Import / Export Excel
           </button>
           <PilihBulan value={bulan} onChange={setBulan} termasukDesember />
         </div>
@@ -104,12 +117,35 @@ export default function Dashboard({ dataset, bukaImport }) {
             <thead><tr><th>Tanggal</th><th>Transaksi</th><th>Kategori</th><th>Akun</th><th className="n">Nominal</th></tr></thead>
             <tbody>
               {daftar.map((t, i) => (
-                <tr key={i}>
+                <tr key={t.id || i}>
                   <td className="redup">{tgl(t.tgl)}</td>
-                  <td>{t.ket} {t.simulasi && <Lencana jenis="abu">simulasi</Lencana>}</td>
+                  <td>
+                    {t.ket}{' '}
+                    {t.manual && <Lencana jenis="biru">baru</Lencana>}
+                    {t.simulasi && <Lencana jenis="abu">simulasi</Lencana>}
+                  </td>
                   <td><Lencana jenis={t.masuk > 0 ? 'hijau' : 'netral'}>{t.kat}</Lencana></td>
                   <td className="redup">{t.akun}</td>
-                  <td className={`n ${t.masuk > 0 ? 'pos' : ''}`}>{t.masuk > 0 ? '+' : '-'}{rp(t.masuk > 0 ? t.masuk : t.keluar)}</td>
+                  <td className={`n ${t.masuk > 0 ? 'pos' : ''}`}>
+                    {t.masuk > 0 ? '+' : '-'}{rp(t.masuk > 0 ? t.masuk : t.keluar)}
+                    {t.manual && onHapusManual && (
+                      <button
+                        type="button"
+                        onClick={() => onHapusManual(t.id)}
+                        title="Hapus transaksi baru ini"
+                        style={{
+                          marginLeft: 8,
+                          background: 'transparent',
+                          border: 'none',
+                          color: 'var(--merah)',
+                          cursor: 'pointer',
+                          fontWeight: 700,
+                        }}
+                      >
+                        ×
+                      </button>
+                    )}
+                  </td>
                 </tr>
               ))}
             </tbody>
